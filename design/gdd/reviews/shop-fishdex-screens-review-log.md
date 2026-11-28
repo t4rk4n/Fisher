@@ -218,3 +218,36 @@ Reviewed-Content-Hash: design/gdd/scene-flow-transitions.md 6072d5d312b46cadcc4e
 Reviewed-Content-Hash: design/gdd/input-touch-controls.md c805a7cc90790376f0951c782228def815e50565
 Reviewed-Content-Hash: design/gdd/hud-interaction-prompt.md f08159d12578f694da164d1fa2371600d64ee2d9
 Reviewed-Content-Hash: design/game-brief.md f822868fbdd1ff3749c1d635b28309c2b940994d
+
+## Review — 2026-11-28 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 8
+Summary: The seventh lean review found no blocking item. The sixth review's blocker (no touch way to scroll a long list) is fixed by the two page-sized scroll controls in Core Rule 12, F4, AC-47 and AC-48, and the new rules agree with the rest of the document. Every price implied by AC-09, AC-12 and AC-25 and every limit (`coin_max`, `lure_stack_max`, `fish_stack_max`, `touch_min`, `dim_alpha`, `coin_flash_time`, `max_frame_dt`) matches the registry, and the F1 to F4 numbers re-derive by hand (F2 timing 0.112 s, 18 at 1.4 s, 4.77 s for 1 to 99, 9.35 s and 3.63 s at the extremes). The recommended items are clarifications and cross-document bookkeeping.
+Prior verdict resolved: Yes (the one blocker of the sixth 2026-11-28 review and its recommended items, the registry `referenced_by` item partly)
+Findings:
+- [RECOMMENDED] Dependencies: statuses read "Designed" for Inventory, Fish & Pool Data, Gear, Lures, Scene Flow, Input and HUD; the systems index says Needs Revision (Inventory, Fish & Pool Data, Gear, Lures) and In Review (Scene Flow, Input, HUD)
+- [RECOMMENDED] Dependencies / IE9: the Inventory & Equipment Screen (Approved) shares the stat labels, number format, lure effect format, hat words and F4 but is not named here; settle IE9 (the seven-stat order and signed change)
+- [RECOMMENDED] Core Rule 6: "{value × 100}%" and "at most two decimals" have no rounding rule (Lures validates effects to 1e-7); the Inventory screen pins half-up with an EPS guard, so state one shared rule
+- [RECOMMENDED] Core Rule 12 / F4 / AC-19 / AC-41: whether a row's registered rectangle is `R` or `R − gap` tall is not stated (the Inventory screen's third-review blocker); say `R − gap` on a pitch of `R`
+- [RECOMMENDED] Core Rule 12 / AC-47: `interact` on a control scrolled out of view does nothing, while the Inventory screen (which says it follows this rule) scrolls it into view; unify the two screens
+- [RECOMMENDED] AC-27: asserts wrapped lines of at most 30 glyphs, the width before margins; the capacity after the 4 px margin is 28
+- [RECOMMENDED] Registry: the item `price_coins` entries cited by AC-09, AC-12 and AC-25 do not list this GDD in `referenced_by`
+- [RECOMMENDED] Dependencies: amendments SS1 to SS5 and SS7 unapplied; the dependent criteria stay provisional (skipped, never passed)
+- [NICE] The scroll controls' placement has no width check (a side column costs 34 px of every row at W 300); Open Question 5 and Inventory amendment IE2 are the same question
+Reviewed-Content-Hash: design/gdd/shop-fishdex-screens.md 7e4a4d096a2c017ba724bd030466f907aca5ed36
+Reviewed-Content-Hash: design/registry/entities.yaml 3ccc1a279c15a9da189c64558c55c1910e9e56f9
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md a63d8fba9b7142eeb43791f061e2e1533c429b43
+Reviewed-Content-Hash: design/gdd/shop.md dca47e6fa8c85db46904291ead515f77b6eabb93
+Reviewed-Content-Hash: design/gdd/fishdex.md fb173e0d6824d3c0b5993a213c61c4f13290544e
+Reviewed-Content-Hash: design/gdd/hats.md 7ba1fe5a1e357cb5c0491576abd060dbb84fbd7e
+Reviewed-Content-Hash: design/gdd/inventory-currency.md 7676c5c36d0b4c8e1f2c63ad8373c9ad02ba62a4
+Reviewed-Content-Hash: design/gdd/gear-stat-engine.md 763404fe4de7818dd38ea0e07fdc4d9cf0a1e044
+Reviewed-Content-Hash: design/gdd/lures.md 6b948a93f56d99bd418c952d7e2d7afa4ddeadcc
+Reviewed-Content-Hash: design/gdd/fish-and-pool-data.md 7e8eeb44cc566a1d2ef0cd41bd6e610db524b48a
+Reviewed-Content-Hash: design/gdd/scene-flow-transitions.md 6072d5d312b46cadcc4e325deca2c947e165ed93
+Reviewed-Content-Hash: design/gdd/input-touch-controls.md c805a7cc90790376f0951c782228def815e50565
+Reviewed-Content-Hash: design/gdd/hud-interaction-prompt.md f08159d12578f694da164d1fa2371600d64ee2d9
+Reviewed-Content-Hash: design/game-brief.md f822868fbdd1ff3749c1d635b28309c2b940994d
+Reviewed-Content-Hash: design/gdd/inventory-equipment-screen.md 8d15138185badb81ba1565375598269cd7f3561b
