@@ -46,7 +46,7 @@ Fisher is a portrait 2D top-down game for browsers and phones. The player walks 
 
 | # | System Name | Category | Priority | Status | Design Doc | Depends On |
 |---|-------------|----------|----------|--------|------------|------------|
-| 1 | Input & Touch Controls | Core | MVP | In Review | design/gdd/input-touch-controls.md | — |
+| 1 | Input & Touch Controls | Core | MVP | Approved | design/gdd/input-touch-controls.md | — |
 | 2 | Scene Flow & Transitions (inferred) | Core | MVP | In Review | design/gdd/scene-flow-transitions.md | Input & Touch Controls, Island World & Collision (soft) |
 | 3 | Player Character & Movement | Core | MVP | Needs Revision | design/gdd/player-character-movement.md | Input & Touch Controls, Island World & Collision |
 | 4 | Island World & Collision | Core | MVP | Designed | design/gdd/island-world-collision.md | — |

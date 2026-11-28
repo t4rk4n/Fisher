@@ -59,3 +59,31 @@ Reviewed-Content-Hash: design/game-brief.md f822868fbdd1ff3749c1d635b28309c2b940
 Reviewed-Content-Hash: design/gdd/fishing-duel.md b46466c4f1c93fe7a328ec3550d8454ce9a5a8a5
 Reviewed-Content-Hash: design/gdd/player-character-movement.md 1c395b5fc29b3f586e4380c616ba008d67aa783c
 Reviewed-Content-Hash: design/gdd/pool-interaction-entry.md 15a4c77cbeded1193987a7dba8dfdf54c165bc24
+
+## Review — 2026-11-28 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 5
+Summary: The third lean review found no blocking item. The three blockers of the second 2026-11-17 review are resolved in the text (the owner-keyed registry with layers, `set_context(context, modal_kind)` so the live menu key is known, and synthesised mouse events kept out of `last_device`), and seven of its eight recommended items are resolved or deliberately deferred to the ADR (Open Question 16). The registry values (`touch_min`, the joystick zone fractions, `action_button_diameter_frac` and its expression) match, and the F1, F2, F3 and F6 numbers re-derive by hand. The recommended items are stale cross-document text and amendments the two screens requested.
+Prior verdict resolved: Yes (the three blocking items of the second 2026-11-17 review; seven of its eight recommended items)
+Findings:
+- [RECOMMENDED] Dependencies / Interactions / Cross-References / Open Question 12: Scene Flow, HUD and Lure Picker amendments read "needed" though applied, the Inventory and Shop screens read "Not designed" though Approved, and the HUD no longer calls the no-input device `none`
+- [RECOMMENDED] Systems index row 1: lists no dependencies although Camera is a hard upstream (Open Question 14); the Shop soft edge is also absent
+- [RECOMMENDED] Core Rule 9 / Game Feel / amendments IE5 and SS4: a per-frame held-state read for registered controls (stepper hold-repeat, pressed look on the press frame), owners `inventory`, `shop` and `fishdex`, and the Inventory screen's Open Question 3 (a horizontal `nav`) are unapplied or undecided
+- [RECOMMENDED] Core Rule 9 vs the Inventory screen: Input publishes at most one `pick` per frame, but the Inventory screen's Edge Cases entry and AC-60 handle two `pick` signals in one frame; fix there
+- [RECOMMENDED] Open Question 16 / AC-53: the frame model (zero or several physics ticks per render frame) is deferred to the ADR, so "published on that frame" stays ambiguous until then
+- [NICE] AC-46 has no fixed threshold (Open Question 9 names no target phone); UI Requirements still propose a top-left back button the HUD declined
+Reviewed-Content-Hash: design/gdd/input-touch-controls.md c805a7cc90790376f0951c782228def815e50565
+Reviewed-Content-Hash: design/registry/entities.yaml 3ccc1a279c15a9da189c64558c55c1910e9e56f9
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md a63d8fba9b7142eeb43791f061e2e1533c429b43
+Reviewed-Content-Hash: design/gdd/scene-flow-transitions.md 6072d5d312b46cadcc4e325deca2c947e165ed93
+Reviewed-Content-Hash: design/gdd/camera-portrait-viewport.md adbe1155a19855755a7fb81faa6b75fd8d8b74fb
+Reviewed-Content-Hash: design/gdd/hud-interaction-prompt.md f08159d12578f694da164d1fa2371600d64ee2d9
+Reviewed-Content-Hash: design/gdd/lure-picker-catch-result.md c1ab379fb12dc366b6f2c7605572481cb9bc69c0
+Reviewed-Content-Hash: design/game-brief.md f822868fbdd1ff3749c1d635b28309c2b940994d
+Reviewed-Content-Hash: design/gdd/fishing-duel.md b46466c4f1c93fe7a328ec3550d8454ce9a5a8a5
+Reviewed-Content-Hash: design/gdd/player-character-movement.md 1c395b5fc29b3f586e4380c616ba008d67aa783c
+Reviewed-Content-Hash: design/gdd/pool-interaction-entry.md 15a4c77cbeded1193987a7dba8dfdf54c165bc24
+Reviewed-Content-Hash: design/gdd/inventory-equipment-screen.md 8d15138185badb81ba1565375598269cd7f3561b
+Reviewed-Content-Hash: design/gdd/shop-fishdex-screens.md 7e4a4d096a2c017ba724bd030466f907aca5ed36
