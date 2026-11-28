@@ -91,3 +91,35 @@ Reviewed-Content-Hash: design/gdd/fish-and-pool-data.md 7e8eeb44cc566a1d2ef0cd41
 Reviewed-Content-Hash: design/game-brief.md f822868fbdd1ff3749c1d635b28309c2b940994d
 Reviewed-Content-Hash: design/gdd/lure-picker-catch-result.md c1ab379fb12dc366b6f2c7605572481cb9bc69c0
 Reviewed-Content-Hash: design/gdd/shop.md dca47e6fa8c85db46904291ead515f77b6eabb93
+
+## Review — 2026-11-28 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 5
+Summary: The fourth lean review found no blocking item. The third review's blocking item (row rectangle height) is resolved: rows are `R − gap` tall on a pitch of `R`, and AC-35 and AC-66 agree. The F3 sweep over all 901 widths was recomputed with an independent script and reproduces every pinned number (V1 maximum 173, `H − 2R` at least 48, at least 3 rows visible, V3 against the drawn button holds at every width with 0 spare at worst, the hit-rectangle mutant fails at 107 widths, V5 minimum spare 4.2, scroll controls for 4 rows on W 300 to 332 and for 5 rows on W 300 to 375). No registry value is contradicted (`coin_max`, `lure_stack_max`, `starter_worms`, the hat order, `touch_min`, the view size). The recommended items are clarifications, none changes a rule.
+Prior verdict resolved: Yes (the row rectangle height blocking item and the third review's four recommended items)
+Findings:
+- [RECOMMENDED] Core Rule 9 / Edge Cases / AC-31 / States: a post-refusal re-read that answers `not_ready` is undefined (the Not ready state is entered only on opening)
+- [RECOMMENDED] F3 `fixed`: the `4 × gap` term does not name its four gaps
+- [RECOMMENDED] Visual/Audio: the island dim is never visible, because the opaque panel fills the whole 180 × 320 view
+- [RECOMMENDED] Game Feel: says its criteria are in Acceptance Criteria, but only AC-69 covers it; "a player can say what a piece does" is Open Question 1 (playtest)
+- [RECOMMENDED] Acceptance Criteria: the ten Provisional criteria (AC-04 to AC-06, AC-20, AC-21, AC-34, AC-50, AC-51, AC-53, AC-68) wait on amendments IE1 to IE9, which are not applied
+- [NICE] F3 V2 Power-line width mixes glyphs and px; no check covers the header width; AC-39 wraps the Not ready line at the strip's capacity though that state has no strip
+Reviewed-Content-Hash: design/gdd/inventory-equipment-screen.md 8d15138185badb81ba1565375598269cd7f3561b
+Reviewed-Content-Hash: design/registry/entities.yaml 3ccc1a279c15a9da189c64558c55c1910e9e56f9
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md a63d8fba9b7142eeb43791f061e2e1533c429b43
+Reviewed-Content-Hash: design/gdd/gear-stat-engine.md 763404fe4de7818dd38ea0e07fdc4d9cf0a1e044
+Reviewed-Content-Hash: design/gdd/input-touch-controls.md c805a7cc90790376f0951c782228def815e50565
+Reviewed-Content-Hash: design/gdd/hud-interaction-prompt.md f08159d12578f694da164d1fa2371600d64ee2d9
+Reviewed-Content-Hash: design/gdd/shop-fishdex-screens.md 7e4a4d096a2c017ba724bd030466f907aca5ed36
+Reviewed-Content-Hash: design/gdd/inventory-currency.md 7676c5c36d0b4c8e1f2c63ad8373c9ad02ba62a4
+Reviewed-Content-Hash: design/gdd/scene-flow-transitions.md 6072d5d312b46cadcc4e325deca2c947e165ed93
+Reviewed-Content-Hash: design/gdd/hats.md 7ba1fe5a1e357cb5c0491576abd060dbb84fbd7e
+Reviewed-Content-Hash: design/gdd/lures.md 6b948a93f56d99bd418c952d7e2d7afa4ddeadcc
+Reviewed-Content-Hash: design/gdd/save-load.md 3295ec252756d86c40078d1be48403473055ccf1
+Reviewed-Content-Hash: design/gdd/angler-xp-level.md 0002e9f6a1b1eb92da4a4b36a648810a042056b9
+Reviewed-Content-Hash: design/gdd/fish-and-pool-data.md 7e8eeb44cc566a1d2ef0cd41bd6e610db524b48a
+Reviewed-Content-Hash: design/game-brief.md f822868fbdd1ff3749c1d635b28309c2b940994d
+Reviewed-Content-Hash: design/gdd/lure-picker-catch-result.md c1ab379fb12dc366b6f2c7605572481cb9bc69c0
+Reviewed-Content-Hash: design/gdd/shop.md dca47e6fa8c85db46904291ead515f77b6eabb93
