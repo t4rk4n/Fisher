@@ -1,0 +1,1772 @@
+# Game World Entity Registry
+#
+# PURPOSE: Single source of truth for all named game-world facts that appear
+# in more than one document. Skills check this before writing new content to
+# detect cross-doc inconsistencies at authoring time.
+#
+# RULES:
+#   - Only register facts that cross system boundaries. Internal-only facts
+#     (a formula used in one GDD only) do NOT need to be registered.
+#   - Never delete entries — set status: deprecated instead.
+#   - When a value changes: update the value, set revised: to today's date,
+#     and add a comment with the old value and which GDD changed it.
+#   - source: is the authoritative GDD — the one that "owns" this fact.
+#     Other GDDs that reference it list themselves in referenced_by.
+#   - When a new GDD references an existing entry, append its path to
+#     referenced_by. Do not create a duplicate entry.
+#
+# WRITTEN BY: /design-system (Phase 5 — after GDD sections are approved)
+#             /consistency-check (when resolving conflicts)
+#             economy-designer, systems-designer (new cross-system entries,
+#               after asking)
+# READ BY:    /design-system (Phase 2 — before authoring begins, and after
+#               Section C/D writes to conflict-check new entities/formulas)
+#             /consistency-check (primary input — grep-first, GDD-second)
+#             /review-all-gdds (Phase 1 — baseline for Phase 2 checks)
+#             /design-review (Phase 1 — cross-doc facts, in place of sibling GDDs)
+#             /content-audit (Step 2 — planned named-content count)
+#             /balance-check (Phase 3 — intended constant/formula values)
+#             /propagate-design-change (Step 3 — downstream GDD impact via referenced_by)
+#             /asset-spec (named entities to write specs for)
+#             economy-designer, systems-designer (before authoring items,
+#               loot tables and formulas)
+#
+# SEARCH PATTERNS (for skills using Grep):
+#   All entity names:        Grep pattern="^  - name:" path="design/registry/entities.yaml"
+#   Specific entity:         Grep pattern="  - name: goblin" path="design/registry/entities.yaml"
+#   All items:               Grep pattern="^  - name:" path="design/registry/entities.yaml" (items section)
+#   What combat.md owns:     Grep pattern="source: design/gdd/combat.md"
+#   What inventory.md uses:  Grep pattern="design/gdd/inventory.md" -B 8
+#                            (referenced_by is a block list, so match the
+#                            path; referenced_by.*inventory never matches)
+#   All gold values:          Grep pattern="value_gold:"
+#   Deprecated entries:      Grep pattern="status: deprecated"
+#
+# FORMAT: YAML. Consistent indentation is critical for grep reliability.
+#   Sections: entities | items | formulas | constants
+#   Each entry: name, status, source, referenced_by[], attributes{}, added, revised
+#
+# LAYOUT: the one shape .claude/scripts/registry.sh reads. Each section is a
+#   key at column 0 holding a block list, or [] while it is empty. Each entry
+#   starts "- name: <name>" with the dash at column 2 (or 0, the same for every
+#   entry of a section); its fields sit two columns past the dash, and a deeper
+#   line belongs to the field above it. Quote a value that holds ": ". A line
+#   in any other shape is reported as unsupported layout, with its number.
+
+version: 1
+last_updated: "2026-11-17"
+
+# ─── ENTITIES ────────────────────────────────────────────────────────────────
+# Named game-world objects: enemies, NPCs, characters, factions, bosses.
+# Register an entity here when it appears in more than one GDD — e.g., an
+# enemy defined in combat.md that also drops items listed in inventory.md.
+#
+# Required fields: name, status, source, referenced_by, added
+# Attribute fields: any key stats that could appear in another GDD
+#   (health, damage, drops, faction, etc.)
+
+entities:
+  - name: minnow
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/difficulty-rating.md
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/inventory-currency.md
+      - design/gdd/lures.md
+      - design/gdd/catch-roller.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/angler-xp-level.md
+      - design/gdd/fishdex.md
+      - design/gdd/shop.md
+      - design/gdd/hats.md
+    size_class: small
+    rarity: common
+    bar_size: 0.30
+    bar_speed: 0.55
+    meter_min: 6
+    meter_max: 12
+    pull_back: 0.6
+    challenge: 0.5
+    xp: 10
+    sell_price: 5
+    added: 2026-11-01
+    revised: ""
+
+  - name: perch
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/difficulty-rating.md
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/inventory-currency.md
+      - design/gdd/lures.md
+      - design/gdd/catch-roller.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/angler-xp-level.md
+      - design/gdd/fishdex.md
+      - design/gdd/hats.md
+      - design/gdd/shop.md
+      - design/gdd/pool-interaction-entry.md
+    size_class: medium
+    rarity: common
+    bar_size: 0.20
+    bar_speed: 0.35
+    meter_min: 15
+    meter_max: 30
+    pull_back: 1.0
+    challenge: 1.0
+    xp: 30
+    sell_price: 20
+    added: 2026-11-01
+    revised: ""
+
+  - name: pike
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/difficulty-rating.md
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/inventory-currency.md
+      - design/gdd/lures.md
+      - design/gdd/catch-roller.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/angler-xp-level.md
+      - design/gdd/fishdex.md
+      - design/gdd/hats.md
+      - design/gdd/shop.md
+      - design/gdd/pool-interaction-entry.md
+    size_class: large
+    rarity: uncommon
+    bar_size: 0.12
+    bar_speed: 0.20
+    meter_min: 30
+    meter_max: 55
+    pull_back: 1.6
+    challenge: 2.2
+    xp: 80
+    sell_price: 80
+    added: 2026-11-01
+    revised: "" # challenge was 1.8 in PLAN.md; raised to 2.2 in fish-and-pool-data.md so a Normal Pike stays Super hard until player power 1.26 (level 14 with the starter gear)
+
+# Example (remove when first real entry is added):
+#
+# entities:
+#   - name: goblin
+#     status: active              # active | deprecated
+#     source: design/gdd/combat.md
+#     referenced_by:
+#       - design/gdd/combat.md
+#       - design/gdd/inventory.md
+#     health: 40
+#     damage: 8
+#     drops:
+#       - item: goblin_arm        # must match an entry in items section
+#         qty: 1
+#         drop_rate: 0.8          # 0.0–1.0
+#     added: 2026-03-26
+#     revised: ""
+
+
+# ─── ITEMS ───────────────────────────────────────────────────────────────────
+# Named collectables, equipment, consumables, crafting materials, currency.
+# Register an item when its name or value appears in more than one GDD.
+#
+# Required fields: name, status, source, referenced_by, added
+# Attribute fields: value_gold, weight, stackable, category, and any stat
+#   modifiers that another system (e.g., economy, crafting) might reference.
+
+items:
+  - name: worm
+    status: active
+    source: design/gdd/lures.md
+    referenced_by:
+      - design/gdd/lures.md
+      - design/gdd/difficulty-rating.md
+      - design/gdd/inventory-currency.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/shop.md
+      - design/gdd/catch-roller.md
+    category: lure
+    meter_reduction: 0.05
+    quality_bonus: 0.00
+    bar_size_bonus: 0.30
+    price_coins: 3
+    added: 2026-11-01
+    revised: ""
+
+  - name: spinner
+    status: active
+    source: design/gdd/lures.md
+    referenced_by:
+      - design/gdd/lures.md
+      - design/gdd/difficulty-rating.md
+      - design/gdd/inventory-currency.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/shop.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+      - design/gdd/hats.md
+      - design/gdd/scene-flow-transitions.md
+    category: lure
+    meter_reduction: 0.30
+    quality_bonus: 0.05
+    bar_size_bonus: 0.10
+    price_coins: 5
+    added: 2026-11-01
+    revised: ""
+
+  - name: glow_bait
+    status: active
+    source: design/gdd/lures.md
+    referenced_by:
+      - design/gdd/lures.md
+      - design/gdd/difficulty-rating.md
+      - design/gdd/inventory-currency.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/shop.md
+    category: lure
+    meter_reduction: 0.10
+    quality_bonus: 0.25
+    bar_size_bonus: 0.15
+    price_coins: 8
+    added: 2026-11-01
+    revised: ""
+
+  - name: wooden_pole
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+      - design/gdd/inventory-currency.md
+    category: gear
+    slot: pole
+    tier: 1
+    price_coins: 0
+    added: 2026-11-01
+    revised: ""
+
+  - name: bamboo_pole
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+      - design/gdd/inventory-currency.md
+    category: gear
+    slot: pole
+    tier: 2
+    price_coins: 95
+    added: 2026-11-01
+    revised: ""
+
+  - name: fibreglass_pole
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+      - design/gdd/inventory-currency.md
+    category: gear
+    slot: pole
+    tier: 3
+    price_coins: 360
+    added: 2026-11-01
+    revised: ""
+
+  - name: carbon_pole
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+      - design/gdd/inventory-currency.md
+    category: gear
+    slot: pole
+    tier: 4
+    price_coins: 960
+    added: 2026-11-01
+    revised: ""
+
+  - name: basic_reel
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+      - design/gdd/inventory-currency.md
+    category: gear
+    slot: reel
+    tier: 1
+    price_coins: 0
+    added: 2026-11-01
+    revised: ""
+
+  - name: geared_reel
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+      - design/gdd/inventory-currency.md
+    category: gear
+    slot: reel
+    tier: 2
+    price_coins: 145
+    added: 2026-11-01
+    revised: ""
+
+  - name: ball_bearing_reel
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+    category: gear
+    slot: reel
+    tier: 3
+    price_coins: 540
+    added: 2026-11-01
+    revised: ""
+
+  - name: pro_reel
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+    category: gear
+    slot: reel
+    tier: 4
+    price_coins: 1440
+    added: 2026-11-01
+    revised: ""
+
+  - name: cotton_line
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+      - design/gdd/inventory-currency.md
+    category: gear
+    slot: line
+    tier: 1
+    price_coins: 0
+    added: 2026-11-01
+    revised: ""
+
+  - name: nylon_line
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+      - design/gdd/inventory-currency.md
+    category: gear
+    slot: line
+    tier: 2
+    price_coins: 120
+    added: 2026-11-01
+    revised: ""
+
+  - name: braided_line
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+    category: gear
+    slot: line
+    tier: 3
+    price_coins: 450
+    added: 2026-11-01
+    revised: ""
+
+  - name: fluorocarbon_line
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/shop.md
+    category: gear
+    slot: line
+    tier: 4
+    price_coins: 1200
+    added: 2026-11-01
+    revised: ""
+
+  - name: yellow_hat
+    status: active
+    source: design/gdd/hats.md
+    referenced_by:
+      - design/gdd/hats.md
+      - design/gdd/inventory-currency.md
+      - design/gdd/player-character-movement.md
+      - design/gdd/shop.md
+    category: hat
+    flavour: none
+    rarity_shift: 0
+    quality_bonus: 0.00
+    pool_boosts: "none"
+    price_coins: 0
+    added: 2026-11-17
+    revised: ""
+
+  - name: angler_cap
+    status: active
+    source: design/gdd/hats.md
+    referenced_by:
+      - design/gdd/hats.md
+      - design/gdd/shop.md
+    category: hat
+    flavour: quality
+    rarity_shift: 0
+    quality_bonus: 0.07
+    pool_boosts: "none"
+    price_coins: 150
+    added: 2026-11-17
+    revised: ""
+
+  - name: clover_hat
+    status: active
+    source: design/gdd/hats.md
+    referenced_by:
+      - design/gdd/hats.md
+      - design/gdd/shop.md
+    category: hat
+    flavour: luck
+    rarity_shift: 0.15
+    quality_bonus: 0.00
+    pool_boosts: "none"
+    price_coins: 450
+    added: 2026-11-17
+    revised: ""
+
+  - name: moon_cap
+    status: active
+    source: design/gdd/hats.md
+    referenced_by:
+      - design/gdd/hats.md
+      - design/gdd/inventory-currency.md
+      - design/gdd/shop.md
+    category: hat
+    flavour: spawn
+    rarity_shift: 0
+    quality_bonus: 0.00
+    pool_boosts: "moonlit_pool x3.0"
+    price_coins: 1200
+    added: 2026-11-17
+    revised: ""
+
+# Example:
+#
+# items:
+#   - name: goblin_arm
+#     status: active
+#     source: design/gdd/combat.md   # drop defined in combat GDD
+#     referenced_by:
+#       - design/gdd/combat.md
+#       - design/gdd/inventory.md    # inventory GDD lists its weight/stack rules
+#       - design/gdd/economy.md      # economy GDD references its sell price
+#     value_gold: 5
+#     weight: 1
+#     stackable: true
+#     category: crafting_material
+#     added: 2026-03-26
+#     revised: ""
+
+
+# ─── FORMULAS ────────────────────────────────────────────────────────────────
+# Named calculations with defined variables and output ranges.
+# Register a formula when its output feeds into another system's input,
+# or when another GDD references it by name.
+#
+# Required fields: name, status, source, referenced_by, variables[],
+#   output_range[min, max], added
+# Optional: expression (the actual formula), notes
+
+formulas:
+  - name: action_button_diameter
+    status: active
+    source: design/gdd/input-touch-controls.md
+    referenced_by:
+      - design/gdd/input-touch-controls.md
+    variables:
+      - BTN_FRAC
+      - W
+      - BTN_MIN
+      - BTN_MAX
+    output_range: [64, 96]
+    expression: "clamp(round(BTN_FRAC * W), BTN_MIN, BTN_MAX)"
+    notes: "Size of the on-screen action button in CSS pixels of the 9:16 game area. The HUD draws the button at this size."
+    added: 2026-10-27
+    revised: ""
+
+  - name: pool_footprint
+    status: active
+    source: design/gdd/island-world-collision.md
+    referenced_by:
+      - design/gdd/island-world-collision.md
+    variables:
+      - ax
+      - ay
+      - R
+      - i
+      - j
+    output_range: [5, 21]
+    expression: "footprint(a, s) = tiles (ax + i, ay + j) with i, j integers and i*i + j*j <= R[s]^2"
+    notes: "Tile set of a pool of size s centred on an anchor tile; R[s] is the radius for that size. The output range is the tile count: 5 small, 9 medium, 21 large. The Pool Spawner uses it for overlap checks."
+    added: 2026-11-01
+    revised: ""
+
+  - name: frame_clamp
+    status: active
+    source: design/gdd/scene-flow-transitions.md
+    referenced_by:
+      - design/gdd/scene-flow-transitions.md
+      - design/gdd/world-clock.md
+    variables:
+      - dt_raw
+      - MAX_FRAME_DT
+    output_range: [0, 0.1]
+    expression: "dt_used = clamp(dt_raw, 0, MAX_FRAME_DT)"
+    notes: "Clamped frame time published once per frame by Scene Flow. world_dt and duel_dt are dt_used while their flag is true and 0 otherwise. A dt_raw that is not finite gives 0."
+    added: 2026-11-01
+    revised: ""
+
+  - name: pool_edge_distance
+    status: active
+    source: design/gdd/pool-interaction-entry.md
+    referenced_by:
+      - design/gdd/pool-interaction-entry.md
+    variables:
+      - feet
+      - tx
+      - ty
+      - size
+      - TILE_SIZE
+      - POOL_RADIUS
+    output_range: [0, 1500]
+    expression: "e = max(0, |feet - ((tx + 0.5) * TILE_SIZE, (ty + 0.5) * TILE_SIZE)| - POOL_RADIUS[size] * TILE_SIZE); in_reach when e <= CAST_REACH * TILE_SIZE"
+    notes: "Distance in px from the fisher's feet point to the edge of a pool (0 over the pool). The upper bound is the map diagonal (64 tiles x 16 px x sqrt 2, about 1448). Pool Interaction & Entry uses it for the prompt reach and the target choice; reach is inclusive."
+    added: 2026-11-03
+    revised: ""
+
+  - name: adjusted_fish_weight
+    status: active
+    source: design/gdd/catch-roller.md
+    referenced_by:
+      - design/gdd/catch-roller.md
+      - design/gdd/pool-interaction-entry.md
+      - design/gdd/hats.md
+    variables:
+      - w_s
+      - rs_pool
+      - rs_hat
+      - RARITY_SHIFT_MAX
+    output_range: [0, 1]
+    expression: "r = min(RARITY_SHIFT_MAX, rs_pool + rs_hat); M'_ti = M_ti * (1 - r) + M_t(i-1) * r (no (1 - r) for the top present tier, no second term for the lowest); w'_s = w_s * M'_t / M_t"
+    notes: "Rarity-tier shift of a pool type's fish table. The total weight is kept; with one tier present nothing changes. Used by the roll, the entry prompt and the lure picker so all rate with one table. Output range is a species' probability share (0 to 1)."
+    added: 2026-11-03
+    revised: ""
+
+  - name: quality_chance
+    status: active
+    source: design/gdd/catch-roller.md
+    referenced_by:
+      - design/gdd/catch-roller.md
+      - design/gdd/hats.md
+    variables:
+      - p_0
+      - p_1
+      - p_2
+      - p_3
+      - q_lure
+      - q_hat
+      - QUALITY_BONUS_MAX
+    output_range: [0, 1]
+    expression: "q = min(QUALITY_BONUS_MAX, q_lure + q_hat); p'_0 = p_0(1 - q); p'_1 = p_1(1 - q) + p_0 q; p'_2 = p_2(1 - q) + p_1 q; p'_3 = p_3 + p_2 q"
+    notes: "Chance of each quality tier (normal, fine, excellent, perfect) after the bonus; the four values sum to 1. Base chances 0.80/0.15/0.04/0.01 live in the roller's data file. Perfect runs 0.010 to 0.034."
+    added: 2026-11-03
+    revised: ""
+
+  - name: start_meters
+    status: active
+    source: design/gdd/catch-roller.md
+    referenced_by:
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+    variables:
+      - meter_base
+      - m_lure
+      - m_line
+      - METER_FLOOR
+    output_range: [3, 55]
+    expression: "start = max(METER_FLOOR, meter_base * (1 - m_lure) * (1 - m_line))"
+    notes: "A fish's start meters in the catch plan. Difficulty Rating does not apply the floor (it uses no meters)."
+    added: 2026-11-03
+    revised: ""
+
+  - name: required_in_bar_fraction
+    status: active
+    source: design/gdd/fishing-duel.md
+    referenced_by:
+      - design/gdd/fishing-duel.md
+    variables:
+      - M0
+      - V
+      - pb_eff
+      - T
+    output_range: [0, 1]
+    expression: "f_hi = (M0 / T + pb_eff) / (V + pb_eff); f_lo = M0 / (V * T); the real requirement lies in [f_lo, f_hi] (equal when pb_eff = 0)"
+    notes: "Fraction of the duel time the marker must overlap the fish bar to land the fish (pull-back acts only off the bar). Stays below 1 over designed data (M0 up to 55, V at least 2.5, pb_eff up to 4.0) only for T of about 26 s or more: 0.897 at T = 30, 1.0385 at T = 20. Restates and reconciles Fish & Pool Data F3 (its f_req is f_hi)."
+    added: 2026-11-07
+    revised: ""
+
+  - name: time_text
+    status: active
+    source: design/gdd/hud-interaction-prompt.md
+    referenced_by:
+      - design/gdd/hud-interaction-prompt.md
+    variables:
+      - expires_in
+      - TIME_MAX_S
+    output_range: [0, 5999]
+    expression: "sec = 0 if expires_in is NaN or <= 0, else min(ceil(expires_in), TIME_MAX_S); text = floor(sec / 60) + ':' + two_digits(sec mod 60)"
+    notes: "Whole seconds shown on the prompt card, rounded up so a live pool never shows 0:00; 0:00 to 4:00 in play (LIFETIME_MAX 240 s), 99:59 is the ceiling. Reads expires_in from the Pool Interaction prompt record."
+    added: 2026-11-07
+    revised: ""
+
+  - name: hit_rect
+    status: active
+    source: design/gdd/hud-interaction-prompt.md
+    referenced_by:
+      - design/gdd/hud-interaction-prompt.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/input-touch-controls.md
+      - design/gdd/shop-fishdex-screens.md
+      - design/gdd/inventory-equipment-screen.md
+    variables:
+      - W
+      - touch_min
+      - ICON
+      - GAP_MIN
+      - HUD_MARGIN
+    output_range: [16, 29]
+    expression: "hit_side = max(ICON, ceil(touch_min * VIEW_W / W - EPS)); PITCH = hit_side + ceil(GAP_MIN * VIEW_W / W - EPS); slot 0 centre = icon centre clamped inside the game area, slot k = slot 0 minus k * PITCH"
+    notes: "Internal-pixel size of a HUD button hit rectangle so it is at least touch_min CSS px (48) with at least 8 CSS px between neighbours; hit_side is 16-29 for W 300 to 1200 (29 at 300, 23 at 390, 16 at 1200). Applies Input F6 HUD_HIT in internal pixels."
+    added: 2026-11-07
+    revised: ""
+
+  - name: xp_gain
+    status: active
+    source: design/gdd/angler-xp-level.md
+    referenced_by:
+      - design/gdd/angler-xp-level.md
+      - design/gdd/fishing-duel.md
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/fishdex.md
+    variables:
+      - species_xp
+      - quality_mult
+      - rating_mult
+      - XP_ROUND_EPS
+    output_range: [1, 256]
+    expression: "xp_gain = max(1, floor((species_xp * quality_mult) * rating_mult + 0.5 + XP_ROUND_EPS))"
+    notes: "XP one caught fish awards; rounding is owned by Angler XP & Level and happens once on the final product (half rounds up, minimum 1). The Fishing Duel passes the three numbers; 10 (Normal Easy Minnow) to 256 (Perfect Super hard Pike) with today's data. The result card shows it as +N XP."
+    added: 2026-11-17
+    revised: ""
+
+  - name: level_bonus
+    status: active
+    source: design/gdd/angler-xp-level.md
+    referenced_by:
+      - design/gdd/angler-xp-level.md
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/inventory-equipment-screen.md
+    variables:
+      - level
+      - LEVEL_CAP
+      - LEVEL_BONUS_MAX
+      - LEVEL_BONUS_SHAPE
+    output_range: [0, 0.40]
+    expression: "level_bonus(level) = LEVEL_BONUS_MAX at m = LEVEL_CAP, else min(LEVEL_BONUS_MAX, LEVEL_BONUS_MAX * (1 - exp(-s * (m - 1))) / (1 - exp(-s * (LEVEL_CAP - 1)))) with m = min(level, LEVEL_CAP) and s = LEVEL_BONUS_SHAPE"
+    notes: "Bonus added to player power P = gear_power * (1 + level_bonus); 0 at level 1, 0.2628 at level 14 (a Normal Pike turns Super hard to Hard there at starter gear), 0.40 at the cap and above. Replaced the provisional stand-in level_bonus_per_level of the Gear & Stat Engine (amendment X1, applied 2026-11-17; the stand-in is deprecated)."
+    added: 2026-11-17
+    revised: ""
+
+# Example:
+#
+# formulas:
+#   - name: damage_formula
+#     status: active
+#     source: design/gdd/combat.md
+#     referenced_by:
+#       - design/gdd/combat.md
+#       - design/gdd/progression.md   # progression GDD scales attack variable
+#     variables:
+#       - attack
+#       - defense
+#       - crit_chance
+#       - crit_multiplier
+#     output_range: [0, 999]
+#     expression: "max(0, attack - defense) * (1 + crit_chance * crit_multiplier)"
+#     notes: "Output feeds into health-system damage intake. Min is 0 (armour
+#       can absorb all damage). Max is uncapped in formula but tuning knob
+#       damage_cap in combat.md clamps at 999."
+#     added: 2026-03-26
+#     revised: ""
+
+
+# ─── CONSTANTS ───────────────────────────────────────────────────────────────
+# Named numerical values referenced across multiple systems.
+# Register a constant when it is defined in one GDD but another GDD must
+# agree with it (e.g., gold carry limit defined in economy but checked in
+# inventory, or base inventory slots defined in inventory but displayed in HUD).
+#
+# Required fields: name, status, source, referenced_by, value, unit, added
+
+constants:
+  - name: touch_min
+    status: active
+    source: design/gdd/input-touch-controls.md
+    referenced_by:
+      - design/gdd/input-touch-controls.md
+      - design/gdd/hud-interaction-prompt.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/shop-fishdex-screens.md
+      - design/gdd/inventory-equipment-screen.md
+    value: 48
+    unit: px
+    added: 2026-10-27
+    revised: ""
+
+  - name: joystick_zone_x_max
+    status: active
+    source: design/gdd/input-touch-controls.md
+    referenced_by:
+      - design/gdd/input-touch-controls.md
+      - design/gdd/hud-interaction-prompt.md
+    value: 0.50
+    unit: fraction of game-area width
+    added: 2026-10-27
+    revised: ""
+
+  - name: joystick_zone_y_min
+    status: active
+    source: design/gdd/input-touch-controls.md
+    referenced_by:
+      - design/gdd/input-touch-controls.md
+      - design/gdd/hud-interaction-prompt.md
+    value: 0.40
+    unit: fraction of game-area height
+    added: 2026-10-27
+    revised: ""
+
+  - name: action_button_diameter_frac
+    status: active
+    source: design/gdd/input-touch-controls.md
+    referenced_by:
+      - design/gdd/input-touch-controls.md
+    value: 0.19
+    unit: fraction of game-area width
+    added: 2026-10-27
+    revised: ""
+
+  - name: tile_size
+    status: active
+    source: design/gdd/island-world-collision.md
+    referenced_by:
+      - design/gdd/island-world-collision.md
+      - design/gdd/pool-interaction-entry.md
+      - design/gdd/shop.md
+    value: 16
+    unit: px
+    added: 2026-11-01
+    revised: ""
+
+  - name: map_width_tiles
+    status: active
+    source: design/gdd/island-world-collision.md
+    referenced_by:
+      - design/gdd/island-world-collision.md
+    value: 64
+    unit: tiles
+    added: 2026-11-01
+    revised: ""
+
+  - name: map_height_tiles
+    status: active
+    source: design/gdd/island-world-collision.md
+    referenced_by:
+      - design/gdd/island-world-collision.md
+    value: 64
+    unit: tiles
+    added: 2026-11-01
+    revised: ""
+
+  - name: pool_radius_small
+    status: active
+    source: design/gdd/island-world-collision.md
+    referenced_by:
+      - design/gdd/island-world-collision.md
+      - design/gdd/pool-interaction-entry.md
+    value: 1.0
+    unit: tiles
+    added: 2026-11-01
+    revised: ""
+
+  - name: pool_radius_medium
+    status: active
+    source: design/gdd/island-world-collision.md
+    referenced_by:
+      - design/gdd/island-world-collision.md
+      - design/gdd/pool-interaction-entry.md
+    value: 1.5
+    unit: tiles
+    added: 2026-11-01
+    revised: ""
+
+  - name: pool_radius_large
+    status: active
+    source: design/gdd/island-world-collision.md
+    referenced_by:
+      - design/gdd/island-world-collision.md
+      - design/gdd/pool-interaction-entry.md
+    value: 2.5
+    unit: tiles
+    added: 2026-11-01
+    revised: ""
+
+  - name: anchor_shore_max
+    status: active
+    source: design/gdd/island-world-collision.md
+    referenced_by:
+      - design/gdd/island-world-collision.md
+      - design/gdd/pool-interaction-entry.md
+    value: 5
+    unit: tiles
+    added: 2026-11-01
+    revised: ""
+
+  - name: reprompt_cooldown
+    status: active
+    source: design/gdd/scene-flow-transitions.md
+    referenced_by:
+      - design/gdd/scene-flow-transitions.md
+      - design/gdd/pool-interaction-entry.md
+    value: 0.5
+    unit: seconds
+    added: 2026-11-01
+    revised: ""
+
+  - name: max_frame_dt
+    status: active
+    source: design/gdd/scene-flow-transitions.md
+    referenced_by:
+      - design/gdd/scene-flow-transitions.md
+      - design/gdd/save-load.md
+      - design/gdd/fishing-duel.md
+      - design/gdd/hud-interaction-prompt.md
+      - design/gdd/shop.md
+      - design/gdd/player-character-movement.md
+      - design/gdd/world-clock.md
+    value: 0.1
+    unit: seconds
+    added: 2026-11-01
+    revised: ""
+
+  - name: game_minutes_per_real_second
+    status: active
+    source: design/gdd/world-clock.md
+    referenced_by:
+      - design/gdd/world-clock.md
+    value: 1
+    unit: game minutes per running second
+    added: 2026-11-01
+    revised: ""
+
+  - name: start_hour
+    status: active
+    source: design/gdd/world-clock.md
+    referenced_by:
+      - design/gdd/world-clock.md
+    value: 8
+    unit: hour of the day
+    added: 2026-11-01
+    revised: ""
+
+  - name: dawn_start_hour
+    status: active
+    source: design/gdd/world-clock.md
+    referenced_by:
+      - design/gdd/world-clock.md
+    value: 5
+    unit: hour of the day
+    added: 2026-11-01
+    revised: ""
+
+  - name: day_start_hour
+    status: active
+    source: design/gdd/world-clock.md
+    referenced_by:
+      - design/gdd/world-clock.md
+    value: 9
+    unit: hour of the day
+    added: 2026-11-01
+    revised: ""
+
+  - name: dusk_start_hour
+    status: active
+    source: design/gdd/world-clock.md
+    referenced_by:
+      - design/gdd/world-clock.md
+    value: 17
+    unit: hour of the day
+    added: 2026-11-01
+    revised: ""
+
+  - name: night_start_hour
+    status: active
+    source: design/gdd/world-clock.md
+    referenced_by:
+      - design/gdd/world-clock.md
+    value: 21
+    unit: hour of the day
+    added: 2026-11-01
+    revised: ""
+
+  - name: bar_size_max
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+      - design/gdd/lures.md
+    value: 0.6
+    unit: fraction of the power bar
+    added: 2026-11-01
+    revised: ""
+
+  - name: bar_size_min
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+    value: 0.05
+    unit: fraction of the power bar
+    added: 2026-11-01
+    revised: ""
+
+  - name: rating_min_ratio_medium
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+    value: 0.75
+    unit: ratio of fish challenge to player power
+    added: 2026-11-01
+    revised: ""
+
+  - name: rating_min_ratio_hard
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+    value: 1.25
+    unit: ratio of fish challenge to player power
+    added: 2026-11-01
+    revised: ""
+
+  - name: rating_min_ratio_super_hard
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+    value: 1.75
+    unit: ratio of fish challenge to player power
+    added: 2026-11-01
+    revised: ""
+
+  - name: lure_meter_max
+    status: active
+    source: design/gdd/lures.md
+    referenced_by:
+      - design/gdd/lures.md
+      - design/gdd/lure-picker-catch-result.md
+    value: 0.50
+    unit: fraction of start meters
+    added: 2026-11-01
+    revised: ""
+
+  - name: lure_quality_max
+    status: active
+    source: design/gdd/lures.md
+    referenced_by:
+      - design/gdd/lures.md
+      - design/gdd/catch-roller.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/hats.md
+      - design/gdd/shop.md
+    value: 0.50
+    unit: added to the quality chance
+    added: 2026-11-01
+    revised: ""
+
+  - name: lure_bar_max
+    status: active
+    source: design/gdd/lures.md
+    referenced_by:
+      - design/gdd/lures.md
+      - design/gdd/lure-picker-catch-result.md
+    value: 0.60
+    unit: fraction of fish bar widening
+    added: 2026-11-01
+    revised: ""
+
+  - name: walk_speed
+    status: active
+    source: design/gdd/player-character-movement.md
+    referenced_by:
+      - design/gdd/player-character-movement.md
+      - design/gdd/island-world-collision.md
+      - design/gdd/shop.md
+      - design/gdd/camera-portrait-viewport.md
+      - design/gdd/pool-spawner.md
+    value: 60
+    unit: px per second
+    added: 2026-11-01
+    revised: ""
+
+  - name: foot_box_width
+    status: active
+    source: design/gdd/player-character-movement.md
+    referenced_by:
+      - design/gdd/player-character-movement.md
+    value: 10
+    unit: px
+    added: 2026-11-01
+    revised: ""
+
+  - name: foot_box_height
+    status: active
+    source: design/gdd/player-character-movement.md
+    referenced_by:
+      - design/gdd/player-character-movement.md
+    value: 6
+    unit: px
+    added: 2026-11-01
+    revised: ""
+
+  - name: view_width
+    status: active
+    source: design/gdd/camera-portrait-viewport.md
+    referenced_by:
+      - design/gdd/camera-portrait-viewport.md
+      - design/gdd/input-touch-controls.md
+      - design/gdd/island-world-collision.md
+      - design/gdd/hud-interaction-prompt.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/inventory-equipment-screen.md
+    value: 180
+    unit: internal px
+    added: 2026-11-01
+    revised: ""
+
+  - name: view_height
+    status: active
+    source: design/gdd/camera-portrait-viewport.md
+    referenced_by:
+      - design/gdd/camera-portrait-viewport.md
+      - design/gdd/input-touch-controls.md
+      - design/gdd/island-world-collision.md
+      - design/gdd/hud-interaction-prompt.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/inventory-equipment-screen.md
+    value: 320
+    unit: internal px
+    added: 2026-11-01
+    revised: ""
+
+  - name: follow_anchor_y
+    status: active
+    source: design/gdd/camera-portrait-viewport.md
+    referenced_by:
+      - design/gdd/camera-portrait-viewport.md
+      - design/gdd/hud-interaction-prompt.md
+    value: 0.40
+    unit: fraction of view height
+    added: 2026-11-01
+    revised: ""
+
+  - name: follow_tau
+    status: active
+    source: design/gdd/camera-portrait-viewport.md
+    referenced_by:
+      - design/gdd/camera-portrait-viewport.md
+    value: 0.10
+    unit: seconds
+    added: 2026-11-01
+    revised: ""
+
+  - name: snap_dist
+    status: active
+    source: design/gdd/camera-portrait-viewport.md
+    referenced_by:
+      - design/gdd/camera-portrait-viewport.md
+    value: 200
+    unit: px
+    added: 2026-11-01
+    revised: ""
+
+  - name: level_bonus_per_level
+    status: deprecated
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/angler-xp-level.md
+    value: 0.02
+    unit: fraction of player power per level (provisional stand-in until Angler XP & Level is designed)
+    added: 2026-11-01
+    revised: 2026-11-17 # was active (0.02, provisional) before 2026-11-17; deprecated by Gear amendment X1, superseded by formula level_bonus and constants level_cap, level_bonus_max in angler-xp-level.md
+
+  - name: bar_slow_cap
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+    value: 0.6
+    unit: fraction of fish bar speed removed
+    added: 2026-11-01
+    revised: ""
+
+  - name: starter_reel_speed
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/fishing-duel.md
+    value: 2.5
+    unit: metres per second
+    added: 2026-11-01
+    revised: ""
+
+  - name: coin_max
+    status: active
+    source: design/gdd/inventory-currency.md
+    referenced_by:
+      - design/gdd/inventory-currency.md
+      - design/gdd/hud-interaction-prompt.md
+      - design/gdd/fishdex.md
+      - design/gdd/shop.md
+      - design/gdd/hats.md
+      - design/gdd/shop-fishdex-screens.md
+      - design/gdd/inventory-equipment-screen.md
+    value: 999999
+    unit: coins
+    added: 2026-11-01
+    revised: ""
+
+  - name: lure_stack_max
+    status: active
+    source: design/gdd/inventory-currency.md
+    referenced_by:
+      - design/gdd/inventory-currency.md
+      - design/gdd/lures.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/shop.md
+      - design/gdd/shop-fishdex-screens.md
+      - design/gdd/inventory-equipment-screen.md
+    value: 99
+    unit: lures of one kind
+    added: 2026-11-01
+    revised: ""
+
+  - name: fish_stack_max
+    status: active
+    source: design/gdd/inventory-currency.md
+    referenced_by:
+      - design/gdd/inventory-currency.md
+      - design/gdd/shop.md
+      - design/gdd/shop-fishdex-screens.md
+    value: 99999
+    unit: fish of one species and quality
+    added: 2026-11-01
+    revised: ""
+
+  - name: starter_worms
+    status: active
+    source: design/gdd/inventory-currency.md
+    referenced_by:
+      - design/gdd/inventory-currency.md
+      - design/gdd/lures.md
+    value: 2
+    unit: lures
+    added: 2026-11-01
+    revised: ""
+
+  - name: unit_price_max
+    status: active
+    source: design/gdd/inventory-currency.md
+    referenced_by:
+      - design/gdd/inventory-currency.md
+      - design/gdd/shop.md
+    value: 999999
+    unit: coins per fish
+    added: 2026-11-01
+    revised: ""
+
+  - name: bar_exponent
+    status: active
+    source: design/gdd/difficulty-rating.md
+    referenced_by:
+      - design/gdd/difficulty-rating.md
+    value: 0.5
+    unit: exponent applied to (1 + lure bar bonus) in the effective challenge
+    added: 2026-11-01
+    revised: ""
+
+  - name: rating_eps
+    status: active
+    source: design/gdd/difficulty-rating.md
+    referenced_by:
+      - design/gdd/difficulty-rating.md
+    value: 1e-9
+    unit: ratio tolerance at a rating boundary
+    added: 2026-11-01
+    revised: ""
+
+  - name: pool_count
+    status: active
+    source: design/gdd/pool-spawner.md
+    referenced_by:
+      - design/gdd/pool-spawner.md
+      - design/gdd/island-world-collision.md
+      - design/gdd/hats.md
+    value: 8
+    unit: pool slots
+    added: 2026-11-01
+    revised: ""
+
+  - name: view_margin
+    status: active
+    source: design/gdd/pool-spawner.md
+    referenced_by:
+      - design/gdd/pool-spawner.md
+    value: 80
+    unit: px
+    added: 2026-11-01
+    revised: ""
+
+  - name: lifetime_min
+    status: active
+    source: design/gdd/pool-spawner.md
+    referenced_by:
+      - design/gdd/pool-spawner.md
+      - design/gdd/hats.md
+    value: 120
+    unit: seconds
+    added: 2026-11-01
+    revised: ""
+
+  - name: lifetime_max
+    status: active
+    source: design/gdd/pool-spawner.md
+    referenced_by:
+      - design/gdd/pool-spawner.md
+      - design/gdd/hats.md
+      - design/gdd/hud-interaction-prompt.md
+    value: 240
+    unit: seconds
+    added: 2026-11-01
+    revised: ""
+
+  - name: cast_reach
+    status: active
+    source: design/gdd/pool-interaction-entry.md
+    referenced_by:
+      - design/gdd/pool-interaction-entry.md
+      - design/gdd/shop.md
+      - design/gdd/island-world-collision.md
+    value: 5
+    unit: tiles
+    added: 2026-11-03
+    revised: ""
+
+  - name: hysteresis
+    status: active
+    source: design/gdd/pool-interaction-entry.md
+    referenced_by:
+      - design/gdd/pool-interaction-entry.md
+      - design/gdd/shop.md
+    value: 0.5
+    unit: tiles
+    added: 2026-11-03
+    revised: ""
+
+  - name: meter_floor
+    status: active
+    source: design/gdd/catch-roller.md
+    referenced_by:
+      - design/gdd/catch-roller.md
+      - design/gdd/lures.md
+      - design/gdd/fishing-duel.md
+    value: 3
+    unit: meters
+    added: 2026-11-03
+    revised: ""
+
+  - name: quality_bonus_max
+    status: active
+    source: design/gdd/catch-roller.md
+    referenced_by:
+      - design/gdd/catch-roller.md
+      - design/gdd/lures.md
+      - design/gdd/hats.md
+    value: 0.60
+    unit: total of lure and hat quality bonus
+    added: 2026-11-03
+    revised: ""
+
+  - name: rarity_shift_max
+    status: active
+    source: design/gdd/catch-roller.md
+    referenced_by:
+      - design/gdd/catch-roller.md
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/hats.md
+    value: 0.50
+    unit: fraction of a rarity tier's weight moved up
+    added: 2026-11-03
+    revised: ""
+
+  - name: duel_time
+    status: active
+    source: design/gdd/fishing-duel.md
+    referenced_by:
+      - design/gdd/fishing-duel.md
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/gear-stat-engine.md
+    value: 30
+    unit: seconds
+    added: 2026-11-07
+    revised: ""
+
+  - name: fish_bar_min_step
+    status: active
+    source: design/gdd/fishing-duel.md
+    referenced_by:
+      - design/gdd/fishing-duel.md
+    value: 0.15
+    unit: bar lengths
+    added: 2026-11-07
+    revised: ""
+
+  - name: fish_dwell_min
+    status: active
+    source: design/gdd/fishing-duel.md
+    referenced_by:
+      - design/gdd/fishing-duel.md
+    value: 0.4
+    unit: seconds
+    added: 2026-11-07
+    revised: ""
+
+  - name: fish_dwell_max
+    status: active
+    source: design/gdd/fishing-duel.md
+    referenced_by:
+      - design/gdd/fishing-duel.md
+    value: 1.2
+    unit: seconds
+    added: 2026-11-07
+    revised: ""
+
+  - name: duel_max_substep
+    status: active
+    source: design/gdd/fishing-duel.md
+    referenced_by:
+      - design/gdd/fishing-duel.md
+    value: 0.016667
+    unit: seconds
+    added: 2026-11-07
+    revised: ""
+
+  - name: dim_alpha
+    status: active
+    source: design/gdd/hud-interaction-prompt.md
+    referenced_by:
+      - design/gdd/hud-interaction-prompt.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/shop-fishdex-screens.md
+      - design/gdd/inventory-equipment-screen.md
+    value: 0.45
+    unit: alpha
+    added: 2026-11-07
+    revised: ""
+
+  - name: pulse_half
+    status: active
+    source: design/gdd/hud-interaction-prompt.md
+    referenced_by:
+      - design/gdd/hud-interaction-prompt.md
+    value: 0.25
+    unit: seconds
+    added: 2026-11-07
+    revised: ""
+
+  - name: btn_pulse_period
+    status: active
+    source: design/gdd/hud-interaction-prompt.md
+    referenced_by:
+      - design/gdd/hud-interaction-prompt.md
+    value: 1.2
+    unit: seconds
+    added: 2026-11-07
+    revised: ""
+
+  - name: phase_flash_time
+    status: active
+    source: design/gdd/hud-interaction-prompt.md
+    referenced_by:
+      - design/gdd/hud-interaction-prompt.md
+    value: 1.0
+    unit: seconds
+    added: 2026-11-07
+    revised: ""
+
+  - name: coin_flash_time
+    status: active
+    source: design/gdd/hud-interaction-prompt.md
+    referenced_by:
+      - design/gdd/hud-interaction-prompt.md
+      - design/gdd/shop-fishdex-screens.md
+    value: 0.4
+    unit: seconds
+    added: 2026-11-07
+    revised: ""
+
+  - name: w_min
+    status: active
+    source: design/gdd/hud-interaction-prompt.md
+    referenced_by:
+      - design/gdd/hud-interaction-prompt.md
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/inventory-equipment-screen.md
+    value: 300
+    unit: CSS px
+    added: 2026-11-07
+    revised: ""
+
+  - name: card_reveal_time
+    status: active
+    source: design/gdd/lure-picker-catch-result.md
+    referenced_by:
+      - design/gdd/lure-picker-catch-result.md
+      - design/gdd/fishing-duel.md
+    value: 0.5
+    unit: seconds
+    added: 2026-11-17
+    revised: ""
+
+  - name: level_cap
+    status: active
+    source: design/gdd/angler-xp-level.md
+    referenced_by:
+      - design/gdd/angler-xp-level.md
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/hud-interaction-prompt.md
+    value: 30
+    unit: levels
+    added: 2026-11-17
+    revised: ""
+
+  - name: level_bonus_max
+    status: active
+    source: design/gdd/angler-xp-level.md
+    referenced_by:
+      - design/gdd/angler-xp-level.md
+      - design/gdd/gear-stat-engine.md
+    value: 0.40
+    unit: fraction of player power at the level cap
+    added: 2026-11-17
+    revised: ""
+
+  - name: total_xp_max
+    status: active
+    source: design/gdd/angler-xp-level.md
+    referenced_by:
+      - design/gdd/angler-xp-level.md
+      - design/gdd/save-load.md
+    value: 22259
+    unit: "XP (derived: xp_at(level_cap) from XP_BASE 50, XP_GROWTH 12, XP_EXP 1.5)"
+    added: 2026-11-17
+    revised: ""
+
+  - name: rating_margin_warn
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/difficulty-rating.md
+    value: 0.02
+    unit: ratio margin to a rating-tier boundary below which a design-time warning is raised
+    added: 2026-11-17
+    revised: ""
+
+  - name: gear_price_max
+    status: active
+    source: design/gdd/gear-stat-engine.md
+    referenced_by:
+      - design/gdd/gear-stat-engine.md
+      - design/gdd/inventory-currency.md
+      - design/gdd/hats.md
+      - design/gdd/shop.md
+    value: 9999
+    unit: coins (highest price a gear piece may have; renamed from PRICE_MAX on 2026-11-17)
+    added: 2026-11-17
+    revised: ""
+
+  - name: lure_price_max
+    status: active
+    source: design/gdd/lures.md
+    referenced_by:
+      - design/gdd/lures.md
+      - design/gdd/inventory-currency.md
+      - design/gdd/shop.md
+    value: 999
+    unit: coins (highest price a lure may have; renamed from PRICE_MAX on 2026-11-17)
+    added: 2026-11-17
+    revised: ""
+
+  - name: hat_rarity_max
+    status: active
+    source: design/gdd/hats.md
+    referenced_by:
+      - design/gdd/hats.md
+    value: 0.20
+    unit: "largest hat rarity_shift (derived: RARITY_SHIFT_MAX 0.50 minus the largest pool-size shift 0.30; safe 0.10-0.20)"
+    added: 2026-11-17
+    revised: ""
+
+  - name: hat_quality_max
+    status: active
+    source: design/gdd/hats.md
+    referenced_by:
+      - design/gdd/hats.md
+    value: 0.10
+    unit: "largest hat quality_bonus (derived: QUALITY_BONUS_MAX 0.60 minus LURE_QUALITY_MAX 0.50; safe 0.05-0.10)"
+    added: 2026-11-17
+    revised: ""
+
+  - name: hat_boost_max
+    status: active
+    source: design/gdd/hats.md
+    referenced_by:
+      - design/gdd/hats.md
+    value: 5.0
+    unit: "largest pool-type spawn-weight multiplier of a hat (derived from the night mix; safe 3.0-5.5)"
+    added: 2026-11-17
+    revised: ""
+
+  - name: hat_price_max
+    status: active
+    source: design/gdd/hats.md
+    referenced_by:
+      - design/gdd/hats.md
+      - design/gdd/shop.md
+    value: 9999
+    unit: coins (highest price a hat may have; safe 2000-99999)
+    added: 2026-11-17
+    revised: ""
+
+  - name: sale_round_eps
+    status: active
+    source: design/gdd/shop.md
+    referenced_by:
+      - design/gdd/shop.md
+    value: 0.000000001
+    unit: "tolerance added before the half-up rounding of a fish's unit price (safe 1e-12 to 1e-6)"
+    added: 2026-11-19
+    revised: ""
+
+  - name: shop_door_reach
+    status: active
+    source: design/gdd/shop.md
+    referenced_by:
+      - design/gdd/shop.md
+    value: 1.0
+    unit: "tiles (distance from the door_front centre at which the shop door is targeted; safe 0.75-1.5)"
+    added: 2026-11-19
+    revised: ""
+
+  - name: shop_door_release
+    status: active
+    source: design/gdd/shop.md
+    referenced_by:
+      - design/gdd/shop.md
+    value: 1.5
+    unit: "tiles (distance beyond which the shop door is released; safe reach+0.25 to reach+1.0, at most 2.5)"
+    added: 2026-11-19
+    revised: ""
+
+  - name: shop_confirm_fraction
+    status: active
+    source: design/gdd/shop.md
+    referenced_by:
+      - design/gdd/shop.md
+    value: 0.25
+    unit: "share of the player's coins at or above which a purchase asks for a confirm (safe 0.10-0.50)"
+    added: 2026-11-19
+    revised: ""
+
+  - name: fishdex_species_reward
+    status: active
+    source: design/gdd/fishdex.md
+    referenced_by:
+      - design/gdd/fishdex.md
+    value: "common 10, uncommon 30, rare 75"
+    unit: "coins paid once when a species of that rarity tier is first caught (safe: common 5-25, uncommon 15-60, rare 40-150); with fishdex_completion_reward the whole Fishdex pays 90 coins once per save"
+    added: 2026-11-17
+    revised: ""
+
+  - name: fishdex_completion_reward
+    status: active
+    source: design/gdd/fishdex.md
+    referenced_by:
+      - design/gdd/fishdex.md
+    value: 40
+    unit: coins paid once when every catchable species is discovered (safe 10-150)
+    added: 2026-11-17
+    revised: ""
+
+  - name: fishdex_count_max
+    status: active
+    source: design/gdd/fishdex.md
+    referenced_by:
+      - design/gdd/fishdex.md
+    value: 9999
+    unit: catches counted per species (the count stops here; safe 999-99999)
+    added: 2026-11-17
+    revised: ""
+
+  - name: fishdex_length_cm_max
+    status: active
+    source: design/gdd/fishdex.md
+    referenced_by:
+      - design/gdd/fishdex.md
+      - design/gdd/fish-and-pool-data.md
+    value: 500.0
+    unit: cm (longest length the Fishdex accepts; must be at least every species length_max_cm, 90 today; safe 100-1000)
+    added: 2026-11-17
+    revised: ""
+
+  - name: fishdex_bound_warn
+    status: active
+    source: design/gdd/fishdex.md
+    referenced_by:
+      - design/gdd/fishdex.md
+      - design/gdd/hats.md
+    value: 440
+    unit: coins (the Fishdex payout bound above which the load warns; 25% of the Gear GDD's tier 2-4 budgets of about 1770 coins)
+    added: 2026-11-17
+    revised: ""
+
+  - name: save_interval
+    status: active
+    source: design/gdd/save-load.md
+    referenced_by:
+      - design/gdd/save-load.md
+    value: 60
+    unit: "seconds of Island play between timer saves (safe 30-180, and at least 5 x save_min_gap)"
+    added: 2026-11-27
+    revised: ""
+
+  - name: save_min_gap
+    status: active
+    source: design/gdd/save-load.md
+    referenced_by:
+      - design/gdd/save-load.md
+    value: 2
+    unit: "real seconds between regular saves (safe 1-10)"
+    added: 2026-11-27
+    revised: ""
+
+  - name: save_clock_steps
+    status: active
+    source: design/gdd/save-load.md
+    referenced_by:
+      - design/gdd/save-load.md
+    value: 1000
+    unit: "thousandths of a game minute: the saved clock is a whole number of these (fixed)"
+    added: 2026-11-27
+    revised: ""
+
+  - name: save_version
+    status: active
+    source: design/gdd/save-load.md
+    referenced_by:
+      - design/gdd/save-load.md
+    value: 1
+    unit: "save record version (whole number, raised only together with a migration)"
+    added: 2026-11-27
+    revised: ""
+
+  - name: save_min_migratable
+    status: active
+    source: design/gdd/save-load.md
+    referenced_by:
+      - design/gdd/save-load.md
+    value: 1
+    unit: "lowest save record version that has a complete migration chain (1 to save_version)"
+    added: 2026-11-27
+    revised: ""
+
+  - name: max_elapsed
+    status: active
+    source: design/gdd/world-clock.md
+    referenced_by:
+      - design/gdd/world-clock.md
+      - design/gdd/save-load.md
+    value: 100000000
+    unit: "game minutes (the World Clock's validation ceiling, 1e8, about 3.2 years of continuous play; fixed)"
+    added: 2026-11-27
+    revised: ""
+
+# Example:
+#
+# constants:
+#   - name: gold_carry_limit
+#     status: active
+#     source: design/gdd/economy.md
+#     referenced_by:
+#       - design/gdd/economy.md
+#       - design/gdd/inventory.md   # inventory enforces the carry limit
+#       - design/gdd/ui.md          # HUD displays current gold vs limit
+#     value: 9999
+#     unit: gold
+#     added: 2026-03-26
+#     revised: ""
+#
+#   - name: base_inventory_slots
+#     status: active
+#     source: design/gdd/inventory.md
+#     referenced_by:
+#       - design/gdd/inventory.md
+#       - design/gdd/progression.md  # progression unlocks additional slots
+#     value: 20
+#     unit: slots
+#     added: 2026-03-26
+#     revised: ""
