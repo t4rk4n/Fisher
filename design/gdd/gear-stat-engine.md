@@ -2,19 +2,20 @@
 
 > **Status**: In Design
 > **Author**: user + agents
-> **Last Updated**: 2026-11-01
+> **Last Updated**: 2026-11-29
 > **Last Verified**: 2026-11-01
+> **Revision note (2026-11-29)**: wording only, no gear number changed. The duel prototype (`prototypes/fishing-duel-concept/REPORT.md`) turned the old sized marker into a power level with a darker tip; `marker_size` keeps its id and is now the tip base size, and Open Question 8 is partly answered.
 > **Implements Pillar**: None defined (no pillars file; designed from the game brief and PLAN.md)
 
 ## Summary
 
-Gear & Stat Engine defines the fishing gear the player can own (twelve pieces: four tiers each of Pole, Reel and Line) and one pure function that turns the equipped pieces into the stats the fight uses and into the player's power. Better gear makes the power marker handier, the line quicker, the fish's pull-back weaker, and raises the single power number the difficulty rating compares with each fish; a level raises only that power number, and a skill tree for real stats is planned for later. It keeps no state: the Inventory says what is equipped, the Fishing Duel plays the stats, the Difficulty Rating reads the power and the Shop sells the pieces.
+Gear & Stat Engine defines the fishing gear the player can own (twelve pieces: four tiers each of Pole, Reel and Line) and one pure function that turns the equipped pieces into the stats the fight uses and into the player's power. Better gear makes the power bar quicker to rise and fall, the tip at its top thicker, the line quicker, the fish's pull-back weaker, and raises the single power number the difficulty rating compares with each fish; a level raises only that power number, and a skill tree for real stats is planned for later. It keeps no state: the Inventory says what is equipped, the Fishing Duel plays the stats, the Difficulty Rating reads the power and the Shop sells the pieces.
 
 > **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `Angler XP & Level (its pure function level_bonus_for; the level is an argument of compute)`
 
 ## Overview
 
-Gear & Stat Engine defines the fishing gear the player can own and turns what is equipped into the numbers the fight uses. It holds a small table of Poles, Reels and Lines, four tiers of each, every piece with its own mix of effects and a price, and one pure function that takes the equipped Pole, Reel and Line and returns the effective stats: how fast the power marker rises and falls, how fast the line is reeled in, how thick the marker is, how much the line shortens the distance, and how much the fish's pull-back and bar movement are reduced. The same function also returns the player's power, a single number that is 1.0 for a new player with starter gear and grows with better gear and with level, which the difficulty rating compares with each fish. The level raises only that power number, not the fight's stats; a skill tree that spends a skill point per level on real stats is planned for later and is not part of this design. The system keeps no state of its own: the Inventory says what is equipped, the Fishing Duel plays the stats, the Difficulty Rating reads the power, and the Shop sells the pieces.
+Gear & Stat Engine defines the fishing gear the player can own and turns what is equipped into the numbers the fight uses. It holds a small table of Poles, Reels and Lines, four tiers of each, every piece with its own mix of effects and a price, and one pure function that takes the equipped Pole, Reel and Line and returns the effective stats: how fast the power level rises and falls, how fast the line is reeled in, how thick the tip at the top of the power bar is (the stat `marker_size`, the tip base size; formerly the size of the marker), how much the line shortens the distance, and how much the fish's pull-back and bar movement are reduced. The same function also returns the player's power, a single number that is 1.0 for a new player with starter gear and grows with better gear and with level, which the difficulty rating compares with each fish. The level raises only that power number, not the fight's stats; a skill tree that spends a skill point per level on real stats is planned for later and is not part of this design. The system keeps no state of its own: the Inventory says what is equipped, the Fishing Duel plays the stats, the Difficulty Rating reads the power, and the Shop sells the pieces.
 
 ## Detailed Design
 
@@ -30,11 +31,11 @@ Constants named in capitals are defined in Formulas.
 
 | Slot | Stat | Meaning |
 |---|---|---|
-| Pole | `rise_rate` | How fast the power marker rises while the player holds, in bar-lengths per second |
-| Pole | `fall_rate` | How fast it falls when the hold is released, in bar-lengths per second |
+| Pole | `rise_rate` | How fast the power level rises while the player holds, in bar-lengths per second |
+| Pole | `fall_rate` | How fast the power level falls when the hold is released, in bar-lengths per second |
 | Pole | `bar_slow` | The fraction by which the fish bar's movement is slowed (0 to 1) |
-| Reel | `reel_speed` | Metres of line reeled in per second while the marker overlaps the fish bar |
-| Reel | `marker_size` | The thickness of the power marker, as a fraction of the power bar |
+| Reel | `reel_speed` | Metres of line reeled in per second while the tip touches the fish bar |
+| Reel | `marker_size` | The **tip base size**: the thickness of the darker tip at the top of the power bar, as a fraction of the bar, for a fish with tip factor 1.0. The effective tip in a fight is `marker_size` × the species' tip factor (Fish & Pool Data: Minnow 1.0, Perch 0.8, Pike 0.6) |
 | Reel | `pull_back_reduction` | The fraction by which the fish's pull-back is reduced (0 to 1) |
 | Line | `meter_reduction` | The fraction by which the line shortens the fish's start meters (0 to 1) |
 | Line | `pull_back_reduction` | The fraction by which the fish's pull-back is reduced (0 to 1) |
@@ -54,7 +55,7 @@ The numbers of each piece are in Formulas. Gear is a **ladder**: within one slot
 
 **6. `compute`.** The function takes the equipped Pole, Reel and Line ids and the level (a whole number from 1; the caller passes `get_level()` of Angler XP & Level, or 1 when it has no level), and returns: the **effective stats**, the **gear power** and the **player power**. It returns an error and no stats if the level is not a whole number of at least 1 (`invalid_level`, checked first), and then, taking the Pole, the Reel and the Line in that order and stopping at the first problem, if a slot is empty (`slot_empty`), an id is unknown (`unknown_id`) or a piece is in the wrong slot (`wrong_slot`); it never fills a missing slot with a default piece. This system sets no maximum level: a level above the cap of Angler XP & Level gets that system's capped bonus.
 
-**7. Effective stats.** The effective stats are the stats of the equipped pieces: `rise_rate` and `fall_rate` from the Pole; `reel_speed` and `marker_size` from the Reel; `meter_reduction` from the Line. Two stats are shared by two pieces and are combined by multiplying what is left: `pull_back_reduction = 1 − (1 − Reel.pull_back_reduction) × (1 − Line.pull_back_reduction)` and `bar_slow = 1 − (1 − Pole.bar_slow) × (1 − Line.bar_slow)`. Each combined value is below 1 by construction, and the per-piece limits of Formulas make the combined `bar_slow` at most 0.51, below `BAR_SLOW_CAP` (the Catch Roller keeps the fish bar's speed above 40% of the species speed); validation fails a table that could exceed it, and nothing is clamped. The level does **not** change any effective stat. For the starter gear the effective stats are the starter values of Formulas (reel speed 2.5 m/s, no reductions, no slow-down).
+**7. Effective stats.** The effective stats are the stats of the equipped pieces: `rise_rate` and `fall_rate` from the Pole; `reel_speed` and `marker_size` from the Reel; `meter_reduction` from the Line. Two stats are shared by two pieces and are combined by multiplying what is left: `pull_back_reduction = 1 − (1 − Reel.pull_back_reduction) × (1 − Line.pull_back_reduction)` and `bar_slow = 1 − (1 − Pole.bar_slow) × (1 − Line.bar_slow)`. Each combined value is below 1 by construction, and the per-piece limits of Formulas make the combined `bar_slow` at most 0.51, below `BAR_SLOW_CAP` (the Catch Roller keeps the fish bar's speed above 40% of its unslowed speed, which is now set by the rating tier; `bar_slow` scales the fast move, not the resting drift); validation fails a table that could exceed it, and nothing is clamped. The level does **not** change any effective stat. For the starter gear the effective stats are the starter values of Formulas (reel speed 2.5 m/s, no reductions, no slow-down).
 
 **8. Player power.** `gear_power` is one number, 1.0 for the starter gear, that grows as any stat improves (Formulas F2). **Player power** `P = gear_power × (1 + level_bonus)`, where `level_bonus` is `level_bonus_for(level)` of Angler XP & Level (F3): 0 at level 1, rising with every level and flattening toward a ceiling of 0.40 at that system's level cap of 30. That system owns the rule, the curve and the cap; this system only applies the bonus (amendment X1, 2026-11-17: this replaced the provisional stand-in `LEVEL_BONUS_PER_LEVEL × (level − 1)`). So `P` is exactly 1.0 for a new player with starter gear at level 1 (the value `P_START` of Fish & Pool Data). `P` depends on gear and level only: never on the lure, the hat or the pool. The Difficulty Rating compares `P` with a fish's challenge; this system only produces it. `P` is bounded only through the bonus ceiling: at the level cap it is `gear_power × 1.40`. `gear_power` counts every stat, including pull-back, which has no effect in a fight rated Easy or Medium; pull-back therefore raises `P` a little on fights where it does nothing (a compromise in the weights, recorded in Open Questions).
 
@@ -82,7 +83,7 @@ All interfaces are **provisional** until the other GDDs exist.
 
 | System | Direction | What flows | Owner of the interface |
 |---|---|---|---|
-| Fishing Duel | Reads | The effective stats of the equipped gear (`rise_rate`, `fall_rate`, `reel_speed`, `marker_size`, `pull_back_reduction`, `bar_slow`, `meter_reduction`) | This system defines the stats; the duel owns the simulation |
+| Fishing Duel | Reads | The effective stats of the equipped gear (`rise_rate`, `fall_rate`, `reel_speed`, `marker_size`, `pull_back_reduction`, `bar_slow`, `meter_reduction`). The duel reads `marker_size` as the tip base size and multiplies it by the species' tip factor; the line drains only while the tip touches the fish bar, so the overlap window is `marker_size` × tip factor + the fish bar width | This system defines the stats; the duel owns the simulation |
 | Catch Roller | Reads | `meter_reduction`, `bar_slow`, and the stats it passes into the catch plan | This system defines the stats; the roller owns the formulas |
 | Difficulty Rating | Reads | The player power `P` for the equipped gear and the level | This system defines `P`; the rating system owns the comparison |
 | Inventory & Currency | Is read by and calls | The Inventory owns what is owned and equipped and the starter gear; it calls `compute` with the equipped ids; gear piece ids are item definitions | Inventory owns counts and slots |
@@ -108,16 +109,16 @@ Notation: `pb` = `pull_back_reduction`, `bs` = `bar_slow`. All numbers are place
 | `bamboo_pole` | 2 | rise 0.85, fall 0.68, bs 0.05 | 95 |
 | `fibreglass_pole` | 3 | rise 0.95, fall 0.76, bs 0.10 | 360 |
 | `carbon_pole` | 4 | rise 1.05, fall 0.84, bs 0.15 | 960 |
-| `basic_reel` | 1 | speed 2.5, marker 0.10, pb 0 | 0 |
-| `geared_reel` | 2 | speed 3.1, marker 0.12, pb 0.10 | 145 |
-| `ball_bearing_reel` | 3 | speed 3.8, marker 0.15, pb 0.20 | 540 |
-| `pro_reel` | 4 | speed 4.6, marker 0.20, pb 0.30 | 1440 |
+| `basic_reel` | 1 | speed 2.5, tip 0.10, pb 0 | 0 |
+| `geared_reel` | 2 | speed 3.1, tip 0.12, pb 0.10 | 145 |
+| `ball_bearing_reel` | 3 | speed 3.8, tip 0.15, pb 0.20 | 540 |
+| `pro_reel` | 4 | speed 4.6, tip 0.20, pb 0.30 | 1440 |
 | `cotton_line` | 1 | meter 0, pb 0, bs 0 | 0 |
 | `nylon_line` | 2 | meter 0.05, pb 0.10, bs 0.05 | 120 |
 | `braided_line` | 3 | meter 0.10, pb 0.20, bs 0.10 | 450 |
 | `fluorocarbon_line` | 4 | meter 0.15, pb 0.30, bs 0.15 | 1200 |
 
-The starter stats (rise 0.75 and fall 0.60 bar-lengths per second, reel speed 2.5 m/s, marker 0.10, no reductions) define `gear_power` 1.0. The rise is faster than the fall for a floaty feel, the fall is above the fastest fish bar (Minnow 0.55 per second), and a marker of 0.10 against Pike's 0.12 bar makes an overlap window of 0.22, hard but possible; the Fishing Duel may retune rise and fall after play testing.
+In the piece table, "tip" is the stat `marker_size` (the tip base size). The starter stats (rise 0.75 and fall 0.60 bar-lengths per second, reel speed 2.5 m/s, tip base size 0.10, no reductions) define `gear_power` 1.0. The rise is faster than the fall for a floaty feel. Fish bar speed is now set by the rating tier (0.55, 0.80, 1.10 and 1.50 bar-lengths per second for Easy to Super hard, Fish & Pool Data and Catch Roller), so the starter power level (0.60 down, 0.75 up) can follow an Easy fish bar's fast move (0.55) but not a Hard or Super hard one (1.10, 1.50), and only just fails to follow Medium (0.80): from Medium up the player must lead the fish rather than trail it, and the tip's overlap window gives the slack. The overlap window is the effective tip plus the fish bar width, and the effective tip is the tip base size times the species' tip factor. For starter gear against a Normal fish with no lure: a Pike has 0.10 × 0.6 = 0.06, plus its 0.12 bar, a window of 0.18 (hard but possible); a Perch has 0.10 × 0.8 = 0.08, plus 0.20, a window of 0.28; a Minnow has 0.10 × 1.0 = 0.10, plus 0.30, a window of 0.40 (all before lure effects). **Design requirement (duel prototype):** gear must be able to make the power bar faster or slower; this is met by the Pole's `rise_rate` and `fall_rate`. The starter values were played in the prototype (`prototypes/fishing-duel-concept/REPORT.md`) and the Medium fish felt "not too hard and not too easy"; that is one internal tester, so the values stay provisional (Open Question 8).
 
 **Combined stats of a full set:**
 
@@ -136,12 +137,12 @@ The starter stats (rise 0.75 and fall 0.60 bar-lengths per second, reel speed 2.
 |---|---:|---|---|---|
 | `MAX_TIER` | 4 | fixed | data file | The 12-piece table and F4 |
 | `GEAR_PRICE_MAX` | 9999 | 2000–99999 | data file | The shop layout, or tier-4 prices above it |
-| `GRIP_REF_BAR` | 0.12 | 0.10–0.20 | data file | The marker index strength (Pike's bar is 0.12) |
+| `GRIP_REF_BAR` | 0.12 | 0.10–0.20 | data file | The tip index (`markerGrip`) strength (Pike's bar is 0.12; revisit, Open Question 13) |
 | `W_POLE`, `W_REEL`, `W_METER`, `W_PB`, `W_BS`, `W_GRIP` | 0.38, 0.43, 0.28, 0.29, 0.24, 0.28 | each above 0 and at most 0.6, total 1.5–2.4 (compared within 1e-9) | data file | A weight of 0 would make a stat count for nothing and break monotonicity; at a total of 1.5 a full tier-2 set gives 1.23, below Pike Hard's 1.257; at 2.4 a full tier-4 set gives 2.84 |
-| `BAR_SLOW_CAP` | 0.6 | from the combined limit `1 − (1 − BAR_SLOW_PIECE_MAX)²` (0.51) up to 0.6 | data file | Above 0.6 the fish bar goes below 40% of the species speed; below the combined limit a valid table could exceed it |
-| `RISE_MAX`, `FALL_MAX` | 1.5, 1.2 | each 1.2–1.8 | data file | The marker becomes too twitchy to hold steady |
+| `BAR_SLOW_CAP` | 0.6 | from the combined limit `1 − (1 − BAR_SLOW_PIECE_MAX)²` (0.51) up to 0.6 | data file | Above 0.6 the fish bar goes below 40% of its unslowed (rating-tier) speed; below the combined limit a valid table could exceed it |
+| `RISE_MAX`, `FALL_MAX` | 1.5, 1.2 | each 1.2–1.8 | data file | The power level becomes too twitchy to hold steady |
 | `REEL_SPEED_MAX` | 6.0 | 4.6–6.5 | data file | A 55 m Pike is reeled in under 9 s |
-| `MARKER_MAX` | 0.30 | 0.20–0.30 | data file | Above 0.30 Pike's bar is always matched; below 0.20 the tier-4 reel does not fit |
+| `MARKER_MAX` | 0.30 | 0.20–0.30 | data file | Above 0.30 the tip is too forgiving against a thin bar such as Pike's; below 0.20 the tier-4 reel does not fit |
 | `PB_PIECE_MAX` | 0.40 | 0.30–0.50 | data file | The combined reduction approaches 1 (combined at most 0.64) |
 | `BAR_SLOW_PIECE_MAX` | 0.30 | 0.30–0.3675 | data file | The combined slow exceeds the cap (combined at most 0.51) |
 | `LINE_METER_MAX` | 0.20 | 0.15–0.286 | data file | The 3 m floor hides the line's value; below 0.15 the tier-4 line does not fit |
@@ -176,9 +177,9 @@ Each index is 1.0 at the starter. A reduction uses the reciprocal `1 / (1 − x)
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |---|---|---|---|---|
-| `rise`, `fall` | float | 0.75–1.5 and 0.60–1.2 | Pole | The marker rates |
+| `rise`, `fall` | float | 0.75–1.5 and 0.60–1.2 | Pole | The power level's rise and fall rates |
 | `V` | float | 2.5–6.0 | Reel | Reel speed in metres per second |
-| `marker` | float | 0.10–0.30 | Reel | The marker size |
+| `marker` | float | 0.10–0.30 | Reel | The stat `marker_size`: the tip base size (the formula's name for it is kept) |
 | `meter_reduction` | float | 0–0.20 | Line | The line's meter reduction |
 | `pb`, `bs` | float | from F1 | F1 | The combined stats |
 | `W_*` | float | each 0–0.6 | data file | The index weights (all above 0 so every stat counts) |
@@ -196,7 +197,7 @@ Each index is 1.0 at the starter. A reduction uses the reciprocal `1 / (1 − x)
 | Tier-4 Pole and Line, starter Reel | 1.426 |
 | Every stat at its cap | about 3.86 |
 
-By stat the tier-4 power splits as reel speed 31.8%, pull-back 25.1%, pole control 15.5%, marker 12.7%, bar slow 9.5% and meter 5.5%; no stat exceeds a third.
+By stat the tier-4 power splits as reel speed 31.8%, pull-back 25.1%, pole control 15.5%, tip (`markerGrip`) 12.7%, bar slow 9.5% and meter 5.5%; no stat exceeds a third.
 
 ### F3. Player power
 
@@ -226,7 +227,7 @@ For each slot and tier `t` from 1 to `MAX_TIER − 1`: every stat of tier `t + 1
 
 ### F5. Starter check (a failure)
 
-The three starters must have exactly the starter stats (rise 0.75, fall 0.60, reel speed 2.5, marker 0.10, every reduction and slow 0) and `|gear_power(starters) − 1| ≤ 1e-9`.
+The three starters must have exactly the starter stats (rise 0.75, fall 0.60, reel speed 2.5, `marker_size` (tip base size) 0.10, every reduction and slow 0) and `|gear_power(starters) − 1| ≤ 1e-9`.
 
 **Variables:** the starter stats (floats, exact values above, from the data file); `gear_power` (float, 1.0 ± 1e-9, F2); `ok` (bool). **Output Range:** a false result is a failure. **Example:** all six indices are 1.0, so the product is 1.0.
 
@@ -316,7 +317,7 @@ This system draws and plays nothing. It supplies the identity of each piece, whi
 
 ## Game Feel
 
-- **Every upgrade is felt.** Each piece improves all three stats of its slot, so buying one changes the fight in several small ways at once: the marker responds faster, the line comes in quicker, the fish pulls back less. A new piece should be noticeable in the first fight, not only in a table.
+- **Every upgrade is felt.** Each piece improves all three stats of its slot, so buying one changes the fight in several small ways at once: the power bar responds faster, the tip is thicker, the line comes in quicker, the fish pulls back less. A new piece should be noticeable in the first fight, not only in a table.
 - **A clear goal.** A Super hard Pike cannot be beaten by level alone: the player sees the rating drop from Super hard to Hard to Medium as gear is bought, which is the loop the brief asks for (collect, level, upgrade).
 - **Fair, not sudden.** Tier steps are about 30% of power each (1.00, 1.30, 1.71, 2.28), so a new tier moves the fish one rating step at a time rather than turning the game trivial.
 - **No wasted purchase.** A higher tier is never worse than a lower one in any stat, and skipping tiers is allowed.
@@ -396,7 +397,7 @@ Registry entries owned by this system (added in the registry step): the twelve p
 - **AC-33 [Unit]** At level 1, an empty id (`""`, `null` or absent) in the Pole, Reel or Line position returns `slot_empty` with a `subject` naming that slot; `ghost` or `Wooden_Pole` there returns `unknown_id`; a piece in the wrong slot returns `wrong_slot`: (`basic_reel`, `basic_reel`, `cotton_line`), (`wooden_pole`, `cotton_line`, `cotton_line`) and (`wooden_pole`, `basic_reel`, `wooden_pole`). Each returns no stats, no default piece is filled in, and the state stays Ready.
 - **AC-34 [Unit]** With several problems, the first in Pole, Reel, Line order wins: (`ghost`, `""`, `wooden_pole`) returns `unknown_id` for the pole; (`""`, `ghost`, `wooden_pole`) `slot_empty` for the pole; (`basic_reel`, `""`, `ghost`) `wrong_slot` for the pole; (`wooden_pole`, `ghost`, `""`) `unknown_id` for the reel; (`wooden_pole`, `""`, `wooden_pole`) `slot_empty` for the reel; (`wooden_pole`, `basic_reel`, `ghost`) `unknown_id` for the line.
 - **AC-35 [Unit]** `compute(SET1, 1)` returns `stats` of exactly the seven keys: `rise_rate` 0.75, `fall_rate` 0.60, `reel_speed` 2.5, `marker_size` 0.10, and `meter_reduction`, `pull_back_reduction` and `bar_slow` all 0 (each exactly); `gear_power` is exactly 1.0 and `player_power` is exactly 1.0.
-- **AC-36 [Unit]** `compute` at level 1 returns these `stats` as (rise, fall, speed, marker, meter, pb, bs) within 1e-9, each from the right piece, the two shared stats combined and not added: SET2 (0.85, 0.68, 3.1, 0.12, 0.05, 0.19, 0.0975); SET3 (0.95, 0.76, 3.8, 0.15, 0.10, 0.36, 0.19); SET4 (1.05, 0.84, 4.6, 0.20, 0.15, 0.51, 0.2775); (`wooden_pole`, `pro_reel`, `cotton_line`) (0.75, 0.60, 4.6, 0.20, 0, 0.30, 0); (`carbon_pole`, `basic_reel`, `fluorocarbon_line`) (1.05, 0.84, 2.5, 0.10, 0.15, 0.30, 0.2775); (`bamboo_pole`, `ball_bearing_reel`, `fluorocarbon_line`) (0.85, 0.68, 3.8, 0.15, 0.15, 0.44, 0.1925).
+- **AC-36 [Unit]** `compute` at level 1 returns these `stats` as (rise, fall, speed, `marker_size` (the tip base size), meter, pb, bs) within 1e-9, each from the right piece, the two shared stats combined and not added: SET2 (0.85, 0.68, 3.1, 0.12, 0.05, 0.19, 0.0975); SET3 (0.95, 0.76, 3.8, 0.15, 0.10, 0.36, 0.19); SET4 (1.05, 0.84, 4.6, 0.20, 0.15, 0.51, 0.2775); (`wooden_pole`, `pro_reel`, `cotton_line`) (0.75, 0.60, 4.6, 0.20, 0, 0.30, 0); (`carbon_pole`, `basic_reel`, `fluorocarbon_line`) (1.05, 0.84, 2.5, 0.10, 0.15, 0.30, 0.2775); (`bamboo_pole`, `ball_bearing_reel`, `fluorocarbon_line`) (0.85, 0.68, 3.8, 0.15, 0.15, 0.44, 0.1925).
 
 **I. F1 combined stats (rule 7)**
 - **AC-37 [Unit, F1]** `combine` returns 0 for (0, 0); 0.19 for (0.10, 0.10); 0.36 for (0.20, 0.20); 0.51 for (0.30, 0.30); 0.64 for (0.40, 0.40); 0.1925 for (0.05, 0.15) (that is 1 − 0.95 × 0.85). `combine(0, x)` equals x, `combine(a, b)` equals `combine(b, a)`, the result is below 1 for inputs 0 to 0.4, and 0.19 is not 0.20 (not additive). Through `compute`: (`wooden_pole`, `ball_bearing_reel`, `braided_line`) gives `pull_back_reduction` 0.36 and `bar_slow` 0.10; (`carbon_pole`, `basic_reel`, `nylon_line`) gives `bar_slow` 0.1925 and `pull_back_reduction` 0.10.
@@ -451,7 +452,8 @@ Registry entries owned by this system (added in the registry step): the twelve p
 | 5 | The level raises only the rating (user decision), so a fish's rating can drop while the fight's bar, meters and reel speed do not change; the screens and the rating's pull-back tier should be checked for how this feels, and it is revisited when the skill tree adds stats | Playtest, then this GDD | After the first playable |
 | 6 | A mixed set can break the 40% catchability rule (a tier-4 Pole and Line with the starter Reel is Medium for a Pike from level 12 but has an allowance of 0.267); F6 only checks the four full sets. Decide whether the rating should account for it or a warning should cover mixed sets | Difficulty Rating GDD and a balance pass | When they are designed |
 | 7 | The Reel is the strongest slot (57% of tier-4 power) and the cheapest route to a better rating per coin; the prices (0.8 / 1.2 / 1.0 slot weights) correct this partly. If it still dominates in play, retune the stat steps rather than widening the price weights | Balance pass | After play testing |
-| 8 | The starter rise 0.75, fall 0.60 and marker 0.10 and the timer `T` 30 are provisional: the Fishing Duel may retune them after a prototype, which changes every index denominator and the tier balance | Fishing Duel GDD | When it is designed |
+| 8 | **Partly answered 2026-11-29 (duel prototype, `prototypes/fishing-duel-concept/REPORT.md`).** The starter rise 0.75, fall 0.60, tip base size (`marker_size`) 0.10 and reel speed 2.5 were played and kept: the Medium fish felt "not too hard and not too easy". Evidence is one internal tester who saw every build, so the values stay provisional; the timer `T` 30 is not tested here. A retune would change every index denominator and the tier balance | Fishing Duel GDD, a second tester | After a fresh-player playtest |
+| 13 | The `markerGrip` index uses `GRIP_REF_BAR` 0.12 (Pike's bar width), but the meaningful reference in the duel is now the overlap window, the effective tip (`marker_size` × tip factor) plus the fish bar width. Revisit together with the species tip factors once more gear and fish are playtested. Deferred because it would change `gear_power` values, the indices and several acceptance criteria | Balance pass, Fish & Pool Data (tip factors) | After more gear and fish are playtested |
 | 9 | Economy: after tier 4 the player earns about 35 coins per cast with little to buy (hats, a Golden fly lure or a tier 5 are the sinks), the whole gear set takes about 3 hours, and gear is not sold back in the MVP (the Shop decides; skipping tiers is allowed). Gear is only bought through the Shop, a Vertical Slice system, so without it the player keeps the starter gear | Shop and Hats GDDs, Economy | When they are designed |
 | 10 | PLAN.md still has Pike challenge 1.8 and defines the gear indices as stat divided by starter (which divides by zero for reductions) and puts the level bonus in the stats; this GDD supersedes all three. The registry's comment on Pike says level alone cannot make a Normal Pike Hard, but at level 14 with the starter gear it does (P = 1.26) | PLAN.md and the registry comment | The next registry edit |
 | 11 | How the table is stored and loaded, how `compute` is exposed to the duel's fixed-step loop and the UI preview, and how read-only is enforced in GDScript | ADR (`/architecture-decision`) | Architecture phase |

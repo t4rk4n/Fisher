@@ -2,19 +2,20 @@
 
 > **Status**: In Design
 > **Author**: user + agents
-> **Last Updated**: 2026-11-01
+> **Last Updated**: 2026-11-29
 > **Last Verified**: 2026-11-01
 > **Implements Pillar**: None defined (no pillars file; designed from the game brief and PLAN.md)
+> **Revision 2026-11-29**: amended from the playtested prototype `prototypes/fishing-duel-concept/REPORT.md`. The species table drops `bar_speed`, `meter_min` and `meter_max` and gains `tip_factor`; the rating-tier table gains `bar_speed` and `drift_speed`; line length is the same for every fish and is owned by the Catch Roller (`LINE_MIN` 20 m, `LINE_MAX` 30 m, provisional inputs here). The registry (`design/registry/entities.yaml`) is updated in a later step.
 
 ## Summary
 
-Fish & Pool Data is the read-only home of every fixed fish and pool fact in Fisher: the species table (bar size and speed, meter range, pull-back, challenge, XP, sell price), the pool-type table (fish tables, region, time-of-day and size weights, water type), and the shared quality, rating, rarity and pool-size tiers. It decides nothing; the Pool Spawner, Catch Roller, Difficulty Rating, Fishdex and Shop read it and own the logic. It validates every table at boot (never serving bad data), uses the Island's region ids and the World Clock's phase ids as test-time contracts, and ships three starter species and four pool types with placeholder numbers.
+Fish & Pool Data is the read-only home of every fixed fish and pool fact in Fisher: the species table (bar size, tip factor, pull-back, challenge, XP, sell price), the pool-type table (fish tables, region, time-of-day and size weights, water type), and the shared quality, rating (with the fish bar's speed and drift speed), rarity and pool-size tiers. It decides nothing; the Pool Spawner, Catch Roller, Difficulty Rating, Fishdex and Shop read it and own the logic. It validates every table at boot (never serving bad data), uses the Island's region ids and the World Clock's phase ids as test-time contracts, and ships three starter species and four pool types with placeholder numbers.
 
 > **Quick reference** — Layer: `Foundation` · Priority: `MVP` · Key deps: `None (region ids and phase ids are test-time contracts with Island World & Collision and World Clock)`
 
 ## Overview
 
-Fish & Pool Data is the single place where every fixed fact about Fisher's fish and fishing pools is written down. It holds the species table (how big a fish's bar is, how fast it moves, how far the line must be reeled in, how hard it pulls back, its challenge, XP and sell price), the pool-type table (which fish a pool holds, and how likely each type is to appear in each region, each phase of the day and each pool size), and the shared tier tables that the rest of the game reads: the four fish qualities and the four difficulty ratings with their thresholds and XP multipliers. It contains no logic that decides anything. The Pool Spawner reads it to choose what to spawn, the Catch Roller to choose what bites, the Difficulty Rating to compare a fish with the player, and the Fishdex and Shop to show names and prices. The player never sees this system, only its effects: a Minnow that darts around a wide bar, a Pike that barely moves on a sliver, a violet pool that shows up mostly at night in the north-west. It exists so that balancing the game means editing one set of tables, not hunting through six systems, and it holds three starter species and four pool types that later content extends by adding rows.
+Fish & Pool Data is the single place where every fixed fact about Fisher's fish and fishing pools is written down. It holds the species table (how big a fish's bar is, how large a share of the gear's tip it allows, how hard it pulls back, its challenge, XP and sell price), the pool-type table (which fish a pool holds, and how likely each type is to appear in each region, each phase of the day and each pool size), and the shared tier tables that the rest of the game reads: the four fish qualities and the four difficulty ratings with their thresholds, XP multipliers, pull-back factors and the speeds of the fish bar. (How far the line must be reeled in is not stored here: it is the same for every fish and the Catch Roller owns it.) It contains no logic that decides anything. The Pool Spawner reads it to choose what to spawn, the Catch Roller to choose what bites, the Difficulty Rating to compare a fish with the player, and the Fishdex and Shop to show names and prices. The player never sees this system, only its effects: a Minnow on a wide bar that lets the tip grow to its full size, a Pike on a sliver that shrinks the tip to 60%, a violet pool that shows up mostly at night in the north-west. It exists so that balancing the game means editing one set of tables, not hunting through six systems, and it holds three starter species and four pool types that later content extends by adding rows.
 
 ## Detailed Design
 
@@ -44,23 +45,22 @@ Each vocabulary is a short table of `id` and `name` rows in the data. The rank o
 | `size_class` | `small`, `medium` or `large`: how big the fish is. (A different thing from a pool's size, which uses the same three words.) |
 | `rarity` | One rarity tier. Luck, hats and pool size shift bite chances up the tiers (Catch Roller owns how much) |
 | `bar_size` | The fish bar as a fraction of the power bar, for a Normal-quality fish before lure and cap |
-| `bar_speed` | How fast the fish bar moves, in bar-lengths per second, before Pole and Line slow it |
-| `meter_min`, `meter_max` | The line length range in metres. The fish's individual size roll picks the start value inside it |
+| `tip_factor` | The share of the gear's tip base size that this fish allows, a number above 0 and at most 1 (1 means the full tip; 0.6 means 60% of it). The Fishing Duel applies it; the gear owns the tip base size |
 | `pull_back` | Metres per second the fish drags the line out while the player is outside the bar, before the rating tier factor and gear |
 | `challenge` | One number for how hard the species is for the Difficulty Rating (1.0 means "an even match for a new player") |
 | `xp` | Base XP for a catch |
 | `sell_price` | Base sell price, in coins |
 | `length_min_cm`, `length_max_cm` | The length shown on the result card and in the Fishdex, picked by the same individual size roll |
 
-**Bigger fish are harder in every way that the player feels.** Between any two species where one `size_class` is smaller than the other, the smaller one has a strictly larger `bar_size`, a strictly larger `bar_speed` and a strictly smaller `challenge` (a small fish has a wide bar that darts around; a large fish has a thin bar that moves slowly). Within one size class the rows are free. Validation enforces this (rule 9).
+**Bigger fish are harder in every way that the player feels.** Between any two species where one `size_class` is smaller than the other, the smaller one has a strictly larger `bar_size`, a strictly smaller `challenge` and a strictly larger `tip_factor` (a small fish has a wide bar and lets the tip grow large; a large fish has a thin bar and a small tip). Within one size class the rows are free. Speed is **not** part of this ordering: how fast the fish bar moves is set by the rating tier (rule 6), not by the species, and the line length is the same for every species. Validation enforces the ordering (rule 9).
 
-**Starter species** (placeholder numbers from PLAN.md §7.5, to be tuned in play):
+**Starter species** (`bar_size`, `pull_back`, `challenge`, `xp`, `sell` and lengths are placeholders from PLAN.md §7.5; `tip_factor` comes from the playtested prototype table; all to be tuned in play):
 
-| id | size_class | rarity | bar_size | bar_speed | meters | pull_back | challenge | xp | sell | length (cm) |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `minnow` | small | common | 0.30 | 0.55 | 6–12 | 0.6 | 0.5 | 10 | 5 | 8–15 |
-| `perch` | medium | common | 0.20 | 0.35 | 15–30 | 1.0 | 1.0 | 30 | 20 | 18–35 |
-| `pike` | large | uncommon | 0.12 | 0.20 | 30–55 | 1.6 | 2.2 | 80 | 80 | 45–90 |
+| id | size_class | rarity | bar_size | tip_factor | pull_back | challenge | xp | sell | length (cm) |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `minnow` | small | common | 0.30 | 1.0 | 0.6 | 0.5 | 10 | 5 | 8–15 |
+| `perch` | medium | common | 0.20 | 0.8 | 1.0 | 1.0 | 30 | 20 | 18–35 |
+| `pike` | large | uncommon | 0.12 | 0.6 | 1.6 | 2.2 | 80 | 80 | 45–90 |
 
 **5. Pool-type table.** One row per kind of pool. A row has:
 
@@ -106,14 +106,18 @@ The pond is a separate water type, so a pond pool cannot appear on the west or f
 
 *Rating tiers* (a fish's rating is the tier whose `min_ratio` is the highest one not above the ratio of the fish's challenge to the player's power; a ratio exactly equal to a `min_ratio` belongs to that tier; the Difficulty Rating system owns the ratio and the lookup):
 
-| id | name | `min_ratio` | `xp_mult` | `pull_back_factor` | badge colour |
-|---|---|---:|---:|---:|---|
-| `easy` | Easy | 0 | 1.0 | 0 | green |
-| `medium` | Medium | 0.75 | 1.1 | 0 | yellow |
-| `hard` | Hard | 1.25 | 1.3 | 1.0 | orange |
-| `super_hard` | Super hard | 1.75 | 1.6 | 2.5 | red |
+| id | name | `min_ratio` | `xp_mult` | `pull_back_factor` | `bar_speed` | `drift_speed` | badge colour |
+|---|---|---:|---:|---:|---:|---:|---|
+| `easy` | Easy | 0 | 1.0 | 0 | 0.55 | 0.05 | green |
+| `medium` | Medium | 0.75 | 1.1 | 0 | 0.80 | 0.07 | yellow |
+| `hard` | Hard | 1.25 | 1.3 | 1.0 | 1.10 | 0.10 | orange |
+| `super_hard` | Super hard | 1.75 | 1.6 | 2.5 | 1.50 | 0.14 | red |
 
 A `pull_back_factor` of 0 is the "meters stop" rule of Easy and Medium: the fish cannot drag the line out. The badge always shows the tier's `name` as a word as well as the colour.
+
+`bar_speed` is the **fast-move speed** of the fish bar, in bar lengths per second, before Pole and Line slow it; `drift_speed` is the **slow drift** of the fish bar, in bar lengths per second, while it rests (the bar is never still, so `drift_speed` is always above 0 and below `bar_speed`). Both belong to the *rating tier*, not to the species: the same Perch moves faster when it rates Hard than when it rates Medium, and a small fish is no longer faster than a large one. The Duel receives both numbers in the catch plan. The prototype's starter values (`TIER_SPEED`, `DRIFT_SPEED` in `prototypes/fishing-duel-concept/duel.gd`) are placeholders to be tuned in play.
+
+*Pull-back note.* In the prototype the Hard and Super hard pull-back (species `pull_back` times `pull_back_factor`) was too strong for starter gear. The `pull_back` and `pull_back_factor` numbers are deliberately unchanged here; the strength is to be tuned by gear, fish and lure (Open Question 15).
 
 *Pool sizes* (the footprint radius of each size is owned by Island, `pool_radius_small`, `pool_radius_medium` and `pool_radius_large`, and is not repeated here). The two values are what the Catch Roller applies for a pool of that size; their meaning is defined in its formulas:
 
@@ -134,14 +138,14 @@ A `pull_back_factor` of 0 is the "meters stop" rule of Easy and Medium: the fish
 - **V0** Every table exists and is a list of rows (a missing table or a row that is not a record fails with the table named; the later checks skip what V0 failed).
 - **V1** The five vocabularies contain exactly the ids in rule 3, in that order.
 - **V2** Every id matches the id pattern and is unique within its table; every row has a non-empty `name`.
-- **V3** Species numbers: `0 < bar_size ≤ BAR_SIZE_MAX`; `bar_speed > 0`; `0 < meter_min < meter_max`; `pull_back ≥ 0`; `challenge > 0`; `xp` and `sell_price` whole numbers ≥ 0 (a value with no fractional part counts as whole); `0 < length_min_cm < length_max_cm`; every value finite and a number, not text. The same check requires `0 < BAR_SIZE_MIN < BAR_SIZE_MAX ≤ 1` and each within its range (Formulas).
+- **V3** Species numbers: `0 < bar_size ≤ BAR_SIZE_MAX`; `0 < tip_factor ≤ 1`; `pull_back ≥ 0`; `challenge > 0`; `xp` and `sell_price` whole numbers ≥ 0 (a value with no fractional part counts as whole); `0 < length_min_cm < length_max_cm`; every value finite and a number, not text. The same check requires `0 < BAR_SIZE_MIN < BAR_SIZE_MAX ≤ 1` and each within its range (Formulas).
 - **V4** Every species `size_class` is a pool-size id and every `rarity` a rarity id.
-- **V5** The bigger-fish rule of rule 4 holds across size classes (bar size, bar speed, challenge). One failure is reported per offending pair of species, naming both and listing the violated fields; a pair is skipped when either species already failed V3 or V4.
+- **V5** The bigger-fish rule of rule 4 holds across size classes (bar size, challenge, tip factor; speed is not part of it). One failure is reported per offending pair of species, naming both and listing the violated fields; a pair is skipped when either species already failed V3 or V4.
 - **V6** Every pool type has a non-empty `colour`, a valid `water_type`, a finite `base_weight ≥ 0`, and a non-empty `fish_table` whose entries name existing species, have a finite weight above 0, and name no species twice.
 - **V7** Every `region_default` (when present), `region_weights`, `time_weights` and `size_weights` value is finite and ≥ 0, and every `size_weights` key is a pool-size id. Region and phase keys are checked against the Island and World Clock id lists by a test, not here.
 - **V8** Every pool type can ever be chosen: `base_weight > 0` and at least one size weight above 0.
 - **V9** Quality tiers: the first has `bar_factor`, `xp_mult`, `sell_mult` and `challenge_mult` all 1.0 and `stars` 0; `stars` rises by exactly 1 per tier; `bar_factor` strictly decreases and stays above 0; the other three strictly increase.
-- **V10** Rating tiers: the first has `min_ratio` 0 and `xp_mult` 1.0; `min_ratio` strictly increases; `xp_mult` and `pull_back_factor` never decrease; `pull_back_factor` ≥ 0 and the first two are 0.
+- **V10** Rating tiers: the first has `min_ratio` 0 and `xp_mult` 1.0; `min_ratio` strictly increases; `xp_mult` and `pull_back_factor` never decrease; `pull_back_factor` ≥ 0 and the first two are 0; every tier has a finite `bar_speed` and `drift_speed`, both strictly increasing from tier to tier, and `0 < drift_speed < bar_speed` in every tier. A failure of the ordering is reported on the row that does not exceed the row before it; a failed positivity or "drift below bar" check is reported on that row (field `bar_speed` for `bar_speed ≤ 0`, field `drift_speed` for `drift_speed ≤ 0` or `drift_speed ≥ bar_speed`).
 - **V11** Pool sizes: `small` has `rarity_shift` 0 and `size_roll_bonus` 0; both columns are within 0–1 and never decrease from small to large.
 - **V12 (warning)** A species that appears in no fish table is reported as a warning in the load result (it can never be caught); a warning does not make the data Invalid.
 
@@ -164,9 +168,9 @@ All interfaces are **provisional** until the other GDDs exist.
 | System | Direction | What flows | Owner of the interface |
 |---|---|---|---|
 | Pool Spawner | Reads | Pool types (`base_weight`, `region_weights`, `time_weights`, `size_weights`, `water_type`, `colour`) and the pool-size ids | This system defines the data; the spawner owns the weighted pick |
-| Catch Roller | Reads | Fish tables, species rows, `rarity` and quality tiers, pool-size `rarity_shift` and `size_roll_bonus` | This system defines the data; the roller owns the odds and the plan |
+| Catch Roller | Reads | Fish tables, species rows (including `tip_factor`), `rarity`, quality tiers, rating tiers (`bar_speed`, `drift_speed`, `pull_back_factor`), pool-size `rarity_shift` and `size_roll_bonus` | This system defines the data; the roller owns the odds, the line length (`LINE_MIN` 20 m, `LINE_MAX` 30 m, `meter_base = LINE_MIN + u × (LINE_MAX − LINE_MIN)`) and the plan |
 | Difficulty Rating | Reads | Species `challenge`, quality `challenge_mult`, the rating tiers (`min_ratio`, `name`, badge colour), fish tables (for a pool's rating) | This system defines the data; the rating system owns the ratio and the lookup |
-| Fishing Duel | Indirect (through the catch plan) | Species `pull_back`, rating `pull_back_factor`, and the plan's bar size and speed. The plan carries these numbers, so the duel does not read this system | Catch Roller owns the plan; Duel owns the simulation |
+| Fishing Duel | Indirect (through the catch plan) | Species `pull_back` and `tip_factor`, rating `pull_back_factor`, `bar_speed` and `drift_speed`, and the plan's bar size and line length. The plan carries these numbers, so the duel reads its speeds from the plan and does not read this system | Catch Roller owns the plan; Duel owns the simulation |
 | Angler XP & Level | Indirect (arguments) | Species `xp`, quality `xp_mult` and rating `xp_mult`, passed in by the caller as plain numbers; the XP system stays a pure Foundation system with no dependency | Angler XP & Level owns the reward formula (its F1, designed 2026-11-17: `max(1, floor((species_xp × quality_mult) × rating_mult + 0.5 + XP_ROUND_EPS))`, rounded once on the final product, half up) |
 | Shop | Reads | Species `sell_price`, quality `sell_mult` | Shop owns the sale |
 | Fishdex | Reads | Species names, `size_class`, `rarity`, lengths; quality names and stars | Fishdex owns what is recorded |
@@ -180,7 +184,17 @@ All interfaces are **provisional** until the other GDDs exist.
 
 ## Formulas
 
-This system decides nothing at runtime, so its formulas are **validation predicates and design-time checks** that keep the tables consistent. The formulas that *use* the tables (the weighted pick, the rating ratio, the catch plan, prices) belong to the Pool Spawner, Catch Roller, Difficulty Rating, Shop and Angler XP & Level. Three inputs are owned by systems not yet designed and are marked provisional: the duel timer `T`, the starter reel speed `V_REEL_START` and the starter power `P_START`. The checks take them as arguments, so tests inject them, and the load supplies the defaults (30, 2.5 and 1.0) until the owning systems publish theirs; the starter check also assumes no gear reductions.
+This system decides nothing at runtime, so its formulas are **validation predicates and design-time checks** that keep the tables consistent. The formulas that *use* the tables (the weighted pick, the rating ratio, the catch plan, prices) belong to the Pool Spawner, Catch Roller, Difficulty Rating, Shop and Angler XP & Level. Five inputs are owned by other systems and are marked provisional: the duel timer `T`, the starter reel speed `V_REEL_START`, the starter power `P_START`, and the line length bounds `LINE_MIN` and `LINE_MAX` (owned by the Catch Roller, the same for every fish). The checks take them as arguments, so tests inject them, and the load supplies the defaults (30, 2.5, 1.0, 20 and 30) until the owning systems publish theirs; the starter check also assumes no gear reductions. The checks assume `0 < LINE_MIN < LINE_MAX`, which the Catch Roller guarantees.
+
+**Provisional inputs (owned elsewhere, taken as arguments)**
+
+| Input | Load default | Range | Owner | Meaning |
+|---|---:|---|---|---|
+| `T` | 30 | 20–45 | Fishing Duel | Duel timer, seconds |
+| `V_REEL_START` | 2.5 | 1.5–4.0 | Gear & Stat Engine | Starter reel speed, metres per second |
+| `P_START` | 1.0 | 0.8–1.5 | Difficulty Rating | Power of a new player with starter gear |
+| `LINE_MIN` | 20 | 10–30 | Catch Roller | Shortest start line length, metres, same for every fish |
+| `LINE_MAX` | 30 | 20–50 | Catch Roller | Longest start line length, metres, same for every fish |
 
 **Status of the checks.** F1 is the same check as V5 and F4's floor is a failure (`f4_bar_floor`), because both use only values in this system's own data. F2, F3, F5 and F6 are **warnings** (`f2_reel_time`, `f3_outside_allowance`, `f5_near_boundary`, `f6_reward_ladder`), because they depend on the provisional inputs of other systems and must not stop the game from starting.
 
@@ -189,38 +203,38 @@ This system decides nothing at runtime, so its formulas are **validation predica
 | Constant | Value | Range | Source | Meaning |
 |---|---:|---|---|---|
 | `BAR_SIZE_MAX` | 0.6 | 0.4–0.8 | data file | The largest fish bar the player ever sees, as a fraction of the power bar. The Catch Roller applies it as a cap and V3 requires every species `bar_size` to be at or below it |
-| `BAR_SIZE_MIN` | 0.05 | 0.03–0.10 | data file | The smallest bar a valid table can produce (F4). The Duel owner must confirm it against the marker size |
+| `BAR_SIZE_MIN` | 0.05 | 0.03–0.10 | data file | The smallest bar a valid table can produce (F4). The Duel owner must confirm it against the tip size |
 
 ### F1. Bigger-fish ordering (check V5)
 
 For every pair of species (a, b) where `rank(size_class_a) < rank(size_class_b)`:
 
-`ordered(a, b) = bar_size_a > bar_size_b  AND  bar_speed_a > bar_speed_b  AND  challenge_a < challenge_b`
+`ordered(a, b) = bar_size_a > bar_size_b  AND  challenge_a < challenge_b  AND  tip_factor_a > tip_factor_b`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |---|---|---|---|---|
 | `size_class` | enum | small, medium, large | data file | Ranked by rule 3 |
 | `bar_size` | float | 0 < x ≤ `BAR_SIZE_MAX` | data file | Fish bar, fraction of the power bar |
-| `bar_speed` | float | > 0 | data file | Bar-lengths per second |
 | `challenge` | float | > 0 | data file | Difficulty number |
+| `tip_factor` | float | 0 < x ≤ 1 | data file | Share of the gear's tip base size that the fish allows |
 
-**Output Range:** true or false per pair; any false is a V5 failure naming both species.
-**Example:** minnow against perch: 0.30 > 0.20, 0.55 > 0.35 and 0.5 < 1.0, so true. Perch against pike: 0.20 > 0.12, 0.35 > 0.20 and 1.0 < 2.2, so true.
+**Output Range:** true or false per pair; any false is a V5 failure naming both species and the violated fields. Equal values violate it (all three comparisons are strict).
+**Example:** minnow against perch: 0.30 > 0.20, 0.5 < 1.0 and 1.0 > 0.8, so true. Perch against pike: 0.20 > 0.12, 1.0 < 2.2 and 0.8 > 0.6, so true. Minnow against pike: 0.30 > 0.12, 0.5 < 2.2 and 1.0 > 0.6, so true.
 
 ### F2. Reel time at starter gear
 
-`reel_time_min = meter_min / V_REEL_START`  ·  `reel_time_max = meter_max / V_REEL_START`
+`reel_time_min = LINE_MIN / V_REEL_START`  ·  `reel_time_max = LINE_MAX / V_REEL_START`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |---|---|---|---|---|
-| `meter_min`, `meter_max` | float | 0 < min < max | data file | The species' line length range, in metres |
+| `LINE_MIN`, `LINE_MAX` | float | 0 < min < max (defaults 20 and 30) | Catch Roller (provisional) | The line length range in metres, the same for every species |
 | `V_REEL_START` | float | 2.5 (provisional) | Gear & Stat Engine | Starter reel speed, in metres per second |
 | `reel_time` | float | > 0 | calculated | Seconds spent inside the bar, with no pull-back |
 
-**Output Range:** must stay below the duel timer `T` for any species that can be Easy or Medium at starter gear.
-**Example:** minnow 2.4 to 4.8 s; perch 6 to 12 s; pike 12 to 22 s.
+**Output Range:** `reel_time` is unbounded above (it grows as `V_REEL_START` falls) and is not clamped; at the load defaults it is 8 s at the minimum (`LINE_MIN` 20) and 12 s at the maximum (`LINE_MAX` 30), the same for every species. The check requires `reel_time_max < T` for any species that can be Easy or Medium at starter gear (an equal value warns); with `T` 30 that holds whenever `V_REEL_START > LINE_MAX / T = 1.0`.
+**Example:** `20 / 2.5 = 8 s` and `30 / 2.5 = 12 s` for minnow, perch and pike alike; 12 < 30, so no warning.
 
 ### F3. Required time inside the bar
 
@@ -231,7 +245,7 @@ For Easy and Medium, `pb_eff = 0`, so the time the player may spend *outside* th
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |---|---|---|---|---|
-| `M` | float | `meter_min` to `meter_max` | calculated | Start meters of the fish |
+| `M` | float | `LINE_MIN` to `LINE_MAX` (20 to 30) | Catch Roller (`meter_base`) | Start meters of the fish; the same range for every species. With lure and line reductions the start is lower, so the check uses the unreduced largest `M = LINE_MAX` |
 | `T` | float | 30 (provisional) | Fishing Duel | Timer, in seconds |
 | `V` | float | > 0 | Gear & Stat Engine | Reel speed, in metres per second |
 | `pull_back` | float | ≥ 0 | data file | Species pull-back, metres per second |
@@ -239,8 +253,8 @@ For Easy and Medium, `pb_eff = 0`, so the time the player may spend *outside* th
 | `reductions` | float | 0–1 | Gear & Stat Engine | The reel's and line's combined pull-back reduction |
 | `f_req` | float | 0 to ∞ | calculated | Fraction of `T` the fish bar must be matched |
 
-**Output Range:** above 1 means the fish cannot be won. It is an upper bound, because meters are capped at their start value so the first seconds outside the bar are free. **Rule (balance check):** any species and quality whose starter-gear rating (F5) is Easy or Medium must have `outside_allowance ≥ 0.40` at its largest `M`, so these are winnable while you miss the bar up to 40% of the time (PLAN.md §6.3).
-**Example:** perch at M = 30: `1 − 30 / (2.5 × 30) = 0.60`, passes. Pike at M = 55: `1 − 55 / 75 = 0.27`, so pike must never be Medium unless `V ≥ 55 / (0.6 × 30) = 3.06`. Pike Super hard at M = 42.5 and starter reel: `(42.5/30 + 1.6 × 2.5) / (2.5 + 4.0) = 0.83`, practically unwinnable on a 0.12 bar, which is intended.
+**Output Range:** above 1 means the fish cannot be won. It is an upper bound, because meters are capped at their start value so the first seconds outside the bar are free. **Rule (balance check):** any species and quality whose starter-gear rating (F5) is Easy or Medium must have `outside_allowance ≥ 0.40` at `M = LINE_MAX`, so these are winnable while you miss the bar up to 40% of the time (PLAN.md §6.3). The allowance at `LINE_MAX` is the smallest over `M`, so the check passes for the whole line range when it passes there. The range of `outside_allowance` over `M` in 20 to 30 at starter gear is 0.7333 (`M` = 20) to 0.60 (`M` = 30); it falls below 0 only when `M > V × T`, where the fight cannot be won by reeling alone (unbounded below as `M` grows; not clamped).
+**Example:** perch at M = 30: `1 − 30 / (2.5 × 30) = 1 − 30 / 75 = 0.60`, passes. Perch (or minnow) at M = 20: `1 − 20 / 75 = 0.7333`. Because the line is the same for every species, a Pike at M = 30 also has `outside_allowance` 0.60 at starter gear, so a Pike may now be Medium at starter gear (an effect of the equal line lengths); the check holds for any `V ≥ 30 / (0.6 × 30) = 1.667`. Pike Super hard at M = 25 (middle of the range) and starter reel: `pb_eff = 1.6 × 2.5 = 4.0`, `f_req = (25/30 + 4.0) / (2.5 + 4.0) = (0.8333 + 4.0) / 6.5 = 0.744`; at M = 30: `(1 + 4.0) / 6.5 = 0.769`; at M = 20: `(0.6667 + 4.0) / 6.5 = 0.718`. That is about 72% to 77% of the timer on a 0.12 bar, practically unwinnable at starter gear, which is intended.
 
 ### F4. Bar bounds
 
@@ -318,6 +332,9 @@ For each pair of species of adjacent size class (small to medium, medium to larg
 - **If a ratio equals a `min_ratio` exactly**: it belongs to that tier (the lower bound is inclusive), so a ratio of exactly 0.75 is Medium.
 - **If the ratio is 0 or below the first `min_ratio`**: the first tier is `easy` with `min_ratio` 0 (V10), so every non-negative ratio has a tier.
 - **If a species' starter rating sits within 0.02 of a tier boundary**: the F5 check warns. The starter table has one such case (a Perfect Perch at 1.24 against the Hard line at 1.25), accepted because starter power never falls below 1.0.
+- **If a rating tier's `drift_speed` reaches or passes its `bar_speed`, or either speed fails to rise from one tier to the next**: V10 fails naming the row and field (AC-30a). Nothing is reordered or clamped. A `drift_speed` of 0 also fails, because a resting fish bar is never still.
+- **If a species' `tip_factor` is exactly 1**: valid (the full tip); 0 and anything above 1 fail V3. A fish that allowed no tip at all is not representable.
+- **If the line length range is changed by the Catch Roller** (for example `LINE_MAX` 30 to 40): no table here changes; F2 and F3 are re-run with the new arguments and warn only if a limit is crossed (at `LINE_MAX` 40 the reel time is `40 / 2.5` = 16 s, below `T`, and the allowance is `1 − 40/75` = 0.4667, so both still pass; at `LINE_MAX` 50 F3 warns, AC-39).
 - **If the quality or rating tier table has the wrong number of rows or ids**: V1 fails the whole table. Adding a fifth quality is a design change, not a data edit.
 - **If a quality multiplier gives a fraction** (a Fine Minnow sells for 6.25): this system stores only base whole numbers; Angler XP & Level rounds the XP (half up, once, on the final product) and the Shop will round the price.
 
@@ -340,7 +357,7 @@ For each pair of species of adjacent size class (small to medium, medium to larg
 | System | Nature | What it uses | Status |
 |---|---|---|---|
 | Pool Spawner | Hard | Pool types and pool-size ids | Not designed |
-| Catch Roller | Hard | Fish tables, species rows, rarity and quality tiers, pool-size values | Not designed |
+| Catch Roller | Hard | Fish tables, species rows (including `tip_factor`), rarity, quality and rating tiers (`bar_speed`, `drift_speed`), pool-size values. The Catch Roller in turn owns `LINE_MIN` and `LINE_MAX`, which this system's F2 and F3 take as provisional arguments | Not designed (being amended 2026-11-29 for the prototype changes) |
 | Difficulty Rating | Hard | Species `challenge`, quality `challenge_mult`, rating tiers, fish tables | Not designed |
 | Fishdex | Hard | Species display data, quality tiers | Not designed |
 | Shop | Hard | Species `sell_price`, quality `sell_mult` | Not designed |
@@ -366,9 +383,9 @@ This system draws and plays nothing. It supplies the **identity values** that th
 
 The numbers in these tables are where the feel of every fight comes from, so these are the targets the starter data is meant to hit (all checked in play, and tuned in the data, never in code):
 
-- **Small fish feel quick and forgiving, big fish feel heavy.** A Minnow has the widest bar (30% of the power bar) but moves fast; a Pike has a sliver (12%) that drifts slowly. Bigger is harder in every measure the player feels (the bigger-fish rule).
-- **Fight length at starter gear:** about 3 to 5 s of reeling for a Minnow, 6 to 12 s for a Perch, 12 to 22 s for a Pike (F2), inside a 30 s timer. An Easy or Medium fish is winnable even while the player misses the bar up to 40% of the time (F3).
-- **Super hard is a dare, not a wall.** A Pike at starter gear needs about 77% to 90% of the 30 s on a 12% bar and is meant to be nearly out of reach; better gear and levels bring it to Hard (from about 26% more power) and then Medium.
+- **Small fish feel forgiving, big fish feel heavy.** A Minnow has the widest bar (30% of the power bar) and lets the tip grow to its full size (`tip_factor` 1.0); a Pike has a sliver (12%) and a tip of 60% of that size. Bigger is harder in every species measure the player feels (the bigger-fish rule). How fast the bar moves is the rating tier's, not the species': the same fish moves at 0.55 bar lengths a second when Easy and 1.50 when Super hard, and always drifts a little (0.05 to 0.14) while it rests.
+- **Fight length at starter gear:** 8 to 12 s of reeling for every species (F2), since the line is 20 to 30 m for every fish, inside a 30 s timer. An Easy or Medium fish is winnable even while the player misses the bar up to 40% of the time (F3).
+- **Super hard is a dare, not a wall.** A Pike at starter gear needs about 72% to 77% of the 30 s on a 12% bar (F3) and is meant to be nearly out of reach; better gear and levels bring it to Hard (from about 26% more power) and then Medium. The prototype found Hard and Super hard pull-back too strong for starter gear (Open Question 15).
 - **Pool mix by time of day** (the starter tables, with about 8 live pools; the share of a fresh pick from the Pool Spawner's pair-weight rule over an assumed 44 anchors): by day about 73% silver shoals and 24% deep pools; at night about 24% silver, 31% deep and 42% moonlit pools, and moonlit pools clustered in the north-west; dawn and dusk about 49% silver, 33% deep, 4% moonlit and 14% reed (the pond), always a blend because pools outlive the shorter phases. These shares are to be confirmed by a simulation over the real anchor list. A player should be able to find a pool of each kind within a few game days; if one never appears in play, its weight is tuned up.
 - **Quality never changes a tier at starter gear**, so a Perfect catch is a bonus, not a surprise difficulty spike (one near-miss: a Perfect Perch rates 1.24 against the Hard line at 1.25).
 
@@ -383,15 +400,18 @@ None of its own: this system has no screen, widget or prompt. It supplies the te
 | `design/gdd/island-world-collision.md` | Rule 3 (the 12 region ids); anchor `waterType` (`sea`, `pond`) and `maxPoolSize` (`small`, `medium`, `large`); pool radii `pool_radius_small`, `pool_radius_medium`, `pool_radius_large` (registry); the Pool Spawner's shrink-to-fit (F5) | Test-time contract |
 | `design/gdd/world-clock.md` | `PHASE_IDS` = [`dawn`, `day`, `dusk`, `night`]; AC-44 (the same key check) | Test-time contract |
 | `design/gdd/scene-flow-transitions.md` | The Boot and BootError states: an Invalid result must end boot in BootError | Provisional, needs an amendment |
+| `design/gdd/catch-roller.md` | Owner of `LINE_MIN` and `LINE_MAX` (the line length for every fish) and of the plan that carries `tip_factor`, `bar_speed` and `drift_speed` to the Duel | Provisional (amended in parallel, 2026-11-29) |
+| `design/gdd/fishing-duel.md` | Consumer of `tip_factor`, tier `bar_speed` and `drift_speed` through the plan | Provisional (amended in parallel, 2026-11-29) |
+| `prototypes/fishing-duel-concept/REPORT.md`, `duel.gd` | Source of `tip_factor`, `bar_speed`, `drift_speed` and the equal line length (`FISH`, `TIER_SPEED`, `DRIFT_SPEED`, `LINE_MIN`, `LINE_MAX`) | Playtested placeholders |
 | `design/gdd/systems-index.md` | Row 12 and the dependents of this system | Source |
 | `PLAN.md` | §5.1 pool types, §6.1 difficulty ratings, §7.4 the duel numbers, §7.5 initial fish, §7.6 and §7.7 the catch roll and quality | Source of the starter numbers (placeholders) |
 | `design/game-brief.md` | The MVP list (3 fish to start, 8 pools) | Source |
 
-Registry entries owned by this system (added in the registry step): `bar_size_max` and `bar_size_min`, the quality tier `bar_factor`s, the rating tier boundaries, and the starter species values, so other GDDs cannot contradict them.
+Registry entries owned by this system (added in the registry step, which follows this amendment): `bar_size_max` and `bar_size_min`, the quality tier `bar_factor`s, the rating tier boundaries and tier `bar_speed` and `drift_speed`, and the starter species values (including `tip_factor`), so other GDDs cannot contradict them.
 
 ## Acceptance Criteria
 
-**Conventions.** **[Unit]** = gdUnit4 headless test, no scene (blocking); **[Integration]** = a test that loads the real data files together with the real Island and World Clock data, or a documented playtest (blocking); **[Config/Data]** = smoke check (advisory). The validator takes already-parsed tables (no file input or output), so unit tests inject them. **STARTER** is the set of starter tables exactly as this GDD states them (species, pool types, the five vocabularies, quality, rating and pool-size tiers, `BAR_SIZE_MAX` 0.6, `BAR_SIZE_MIN` 0.05). Every negative test starts from STARTER and changes only what the criterion names, written `STARTER with minnow.xp = 10.5`. **TROUT** is an extra valid species: medium, common, bar_size 0.25, bar_speed 0.30, meters 10–20, pull_back 0.8, challenge 0.9, xp 40, sell_price 30, length 20–40 cm, in no fish table. Table names in failures: `species`, `pool_types`, `rarity_tiers`, `quality_tiers`, `rating_tiers`, `pool_sizes`, `water_types`, `constants`. Records and codes are those of the Result and codes paragraph of rule 9. The design-time checks F2 to F6 take `V_REEL_START` 2.5, `T` 30 and `P_START` 1.0 as arguments, so they stay valid when the owning systems publish their values. Computed values are compared within 1e-9 unless a tolerance is given; stored values read back from a lookup are compared exactly. Criteria marked *provisional* depend on a GDD or data file that does not exist yet and are reported as skipped, never passed vacuously.
+**Conventions.** **[Unit]** = gdUnit4 headless test, no scene (blocking); **[Integration]** = a test that loads the real data files together with the real Island and World Clock data, or a documented playtest (blocking); **[Config/Data]** = smoke check (advisory). The validator takes already-parsed tables (no file input or output), so unit tests inject them. **STARTER** is the set of starter tables exactly as this GDD states them (species, pool types, the five vocabularies, quality, rating and pool-size tiers, `BAR_SIZE_MAX` 0.6, `BAR_SIZE_MIN` 0.05). Every negative test starts from STARTER and changes only what the criterion names, written `STARTER with minnow.xp = 10.5`. **TROUT** is an extra valid species: medium, common, bar_size 0.25, tip_factor 0.7, pull_back 0.8, challenge 0.9, xp 40, sell_price 30, length 20–40 cm, in no fish table (it passes V5 against minnow: 0.30 > 0.25, 0.5 < 0.9, 1.0 > 0.7, and against pike: 0.25 > 0.12, 0.9 < 2.2, 0.7 > 0.6). Table names in failures: `species`, `pool_types`, `rarity_tiers`, `quality_tiers`, `rating_tiers`, `pool_sizes`, `water_types`, `constants`. Records and codes are those of the Result and codes paragraph of rule 9. The design-time checks F2 to F6 take `V_REEL_START` 2.5, `T` 30, `P_START` 1.0, `LINE_MIN` 20 and `LINE_MAX` 30 as arguments, so they stay valid when the owning systems publish their values. Computed values are compared within 1e-9 unless a tolerance is given; stored values read back from a lookup are compared exactly. Criteria marked *provisional* depend on a GDD or data file that does not exist yet and are reported as skipped, never passed vacuously.
 
 **A. Loading and state (rules 1, 8, 9; States and Transitions)**
 - **AC-01 [Unit]** Given a new instance (Unloaded), when each lookup is called with an id that exists in STARTER (species `minnow`, pool type `silver_shoal`, its fish table, every tier list, every rank lookup, every resolving lookup, and every table's rows in order), then each returns `ok` false with code `not_ready`. No empty list, default row or fallback table is returned.
@@ -414,8 +434,8 @@ Registry entries owned by this system (added in the registry step): `bar_size_ma
 - **AC-16 [Unit]** The rank lookup of quality, rating, rarity and pool-size ids returns the position from 0: `normal` 0 < `fine` 1 < `excellent` 2 < `perfect` 3; `easy` 0 to `super_hard` 3; `common` 0 to `rare` 2; `small` 0 to `large` 2.
 
 **C. Species (rule 4; V3, V4)**
-- **AC-17 [Unit]** The three starter rows read back exactly: minnow (small, common, 0.30, 0.55, 6–12 m, pull_back 0.6, challenge 0.5, xp 10, sell 5, 8–15 cm); perch (medium, common, 0.20, 0.35, 15–30, 1.0, 1.0, 30, 20, 18–35); pike (large, uncommon, 0.12, 0.20, 30–55, 1.6, 2.2, 80, 80, 45–90). The names are Minnow, Perch and Pike.
-- **AC-18 [Unit]** Each of these mutations on `minnow` returns a `v3_species_number` failure naming `species`, `minnow` and that field, and nothing is rounded or clamped: `bar_size` 0, −0.1 and 0.6000001; `bar_speed` 0 and −1; `meter_min` 0, 12 (equal to `meter_max`) and 13; `pull_back` −0.1; `challenge` 0; `xp` −1 and 10.5; `sell_price` −1 and 2.5; `length_min_cm` 0, 15 (equal to the maximum) and 16; every numeric field set to NaN, positive infinity, negative infinity, the text `"0.3"`, and removed. Accepted with no v3 failure: `bar_size` exactly 0.6, `pull_back` 0, `xp` 0, `sell_price` 0, and `xp` 10.0.
+- **AC-17 [Unit]** The three starter rows read back exactly: minnow (small, common, bar_size 0.30, tip_factor 1.0, pull_back 0.6, challenge 0.5, xp 10, sell 5, 8–15 cm); perch (medium, common, 0.20, 0.8, 1.0, 1.0, 30, 20, 18–35); pike (large, uncommon, 0.12, 0.6, 1.6, 2.2, 80, 80, 45–90). The names are Minnow, Perch and Pike. No species row has a `bar_speed`, `meter_min` or `meter_max` field.
+- **AC-18 [Unit]** Each of these mutations on `minnow` returns a `v3_species_number` failure naming `species`, `minnow` and that field, and nothing is rounded or clamped: `bar_size` 0, −0.1 and 0.6000001; `tip_factor` 0, −0.1, 1.2 and 1.0000001; `pull_back` −0.1; `challenge` 0; `xp` −1 and 10.5; `sell_price` −1 and 2.5; `length_min_cm` 0, 15 (equal to the maximum) and 16; every numeric field set to NaN, positive infinity, negative infinity, the text `"0.3"`, and removed. Accepted with no v3 failure: `bar_size` exactly 0.6, `tip_factor` exactly 1.0 and 0.0001, `pull_back` 0, `xp` 0, `sell_price` 0, and `xp` 10.0.
 - **AC-19 [Unit]** `size_class` values `tiny`, `Small` and the empty string, and `rarity` values `legendary` and `Common`, each return a `v4_species_ref` failure naming the species and the field.
 
 **D. Pool types (rule 5; V6, V7, V8)**
@@ -429,9 +449,10 @@ Registry entries owned by this system (added in the registry step): `bar_size_ma
 - **AC-27 [Unit]** The resolving lookups answer: `region_weight(deep_pool, N)` is 2 and `region_weight(deep_pool, W)` is 0.5; `region_weight(moonlit_pool, NW)` is 4 and `region_weight(moonlit_pool, S)` is 0.1; `region_weight(silver_shoal, Pond)` is 1; `time_weight(deep_pool, night)` is 1 (absent) and `time_weight(moonlit_pool, night)` is 5; `size_weight(reed_pool, large)` is 1 and `size_weight(silver_shoal, large)` is 1; with `moonlit_pool.size_weights` listing only `medium` 4, `size_weight(moonlit_pool, small)` is 0. An unknown pool type returns `unknown_id`.
 
 **E. Tier tables (rule 6; V9, V10, V11)**
-- **AC-28 [Unit]** Quality tiers read back exactly: `normal` (stars 0, bar_factor 1.0, xp 1.0, sell 1.0, challenge 1.00), `fine` (1, 0.9, 1.25, 1.25, 1.08), `excellent` (2, 0.8, 1.5, 1.5, 1.16), `perfect` (3, 0.7, 2.0, 2.0, 1.24). Rating tiers read back exactly: `easy` (min_ratio 0, xp_mult 1.0, pull_back_factor 0, green), `medium` (0.75, 1.1, 0, yellow), `hard` (1.25, 1.3, 1.0, orange), `super_hard` (1.75, 1.6, 2.5, red), with the names of rule 6. Pool sizes read back exactly: `small` (rarity_shift 0, size_roll_bonus 0), `medium` (0.15, 0.05), `large` (0.30, 0.10). Rarity tiers are Common, Uncommon and Rare in rank order.
+- **AC-28 [Unit]** Quality tiers read back exactly: `normal` (stars 0, bar_factor 1.0, xp 1.0, sell 1.0, challenge 1.00), `fine` (1, 0.9, 1.25, 1.25, 1.08), `excellent` (2, 0.8, 1.5, 1.5, 1.16), `perfect` (3, 0.7, 2.0, 2.0, 1.24). Rating tiers read back exactly: `easy` (min_ratio 0, xp_mult 1.0, pull_back_factor 0, bar_speed 0.55, drift_speed 0.05, green), `medium` (0.75, 1.1, 0, 0.80, 0.07, yellow), `hard` (1.25, 1.3, 1.0, 1.10, 0.10, orange), `super_hard` (1.75, 1.6, 2.5, 1.50, 0.14, red), with the names of rule 6. Pool sizes read back exactly: `small` (rarity_shift 0, size_roll_bonus 0), `medium` (0.15, 0.05), `large` (0.30, 0.10). Rarity tiers are Common, Uncommon and Rare in rank order.
 - **AC-29 [Unit]** Each of these returns a `v9_quality_tier` failure naming the row and field: `normal.bar_factor` 0.95, `normal.xp_mult` 1.1, `normal.stars` 1; a `stars` sequence 0, 1, 3, 3 and 0, 1, 1, 2; `excellent.bar_factor` 0.9 (equal to `fine`); `perfect.bar_factor` 0 and −0.1; `perfect.bar_factor` 0.85 (rising); `fine.xp_mult` 1.0; `excellent.sell_mult` 1.2; `fine.challenge_mult` 1.0; NaN in any column.
 - **AC-30 [Unit]** Each of these returns a `v10_rating_tier` failure naming the row and field: `easy.min_ratio` 0.1; `easy.xp_mult` 1.1; `hard.min_ratio` 0.75 and 0.5; `hard.xp_mult` 1.0; `super_hard.pull_back_factor` 0.5; `hard.pull_back_factor` −1; `easy.pull_back_factor` 0.5; `medium.pull_back_factor` 0.1; NaN in any column. Equal `xp_mult` or `pull_back_factor` between neighbours (for example `super_hard.pull_back_factor` 1.0) is accepted.
+- **AC-30a [Unit, V10 speeds]** Each of these returns a `v10_rating_tier` failure naming the row and field given (the ordering failure is named on the later row): `easy.bar_speed` 0 and −0.1 (failure includes `easy`, `bar_speed`); `easy.bar_speed` 0.05 (equal to `easy.drift_speed`: `easy`, `drift_speed`); `medium.bar_speed` 0.55 (equal to `easy`, so not strictly rising) and 0.50 (falling): `medium`, `bar_speed`; `hard.bar_speed` 0.80 (equal to `medium`): `hard`, `bar_speed`; `super_hard.bar_speed` 1.0 (below `hard`'s 1.10): `super_hard`, `bar_speed`; `easy.drift_speed` 0 and −0.01: `easy`, `drift_speed`; `medium.drift_speed` 0.05 (equal to `easy`) and 0.04 (falling): `medium`, `drift_speed`; `super_hard.drift_speed` 1.5 (equal to its `bar_speed`) and 1.6 (above it): `super_hard`, `drift_speed`; `easy.drift_speed` 0.55 (equal to `easy.bar_speed`) returns two failures, (`easy`, `drift_speed`) because drift is not below bar speed and (`medium`, `drift_speed`) because the next row's drift 0.07 no longer rises; `bar_speed` or `drift_speed` removed, NaN or the text `"0.5"` on any tier. Accepted with no failure: `easy.bar_speed` 0.10 (still above its drift 0.05 and below `medium`'s 0.80) and `super_hard.drift_speed` 1.49.
 - **AC-31 [Unit]** Each of these returns a `v11_pool_size` failure naming the row and field: `small.rarity_shift` 0.1; `small.size_roll_bonus` 0.05; any value 1.1 or −0.1; `large.rarity_shift` 0.10; `large.size_roll_bonus` 0.04; NaN. The values 0 and 1 and equal values for `medium` and `large` are accepted.
 - **AC-32 [Unit]** `BAR_SIZE_MIN` 0, `BAR_SIZE_MAX` 1.2, `BAR_SIZE_MIN` equal to `BAR_SIZE_MAX`, and a constant given as text each return a `v3_species_number` failure with table `constants` naming the constant.
 
@@ -441,10 +462,10 @@ Registry entries owned by this system (added in the registry step): `bar_size_ma
 
 **G. Formulas F1 to F6**
 - **AC-35 [Unit, F1]** The F1 predicate is true for minnow against perch, perch against pike and minnow against pike; STARTER passes V5.
-- **AC-36 [Unit, V5]** Each of `perch.bar_size` 0.30, `perch.bar_speed` 0.55 and `perch.challenge` 0.5 returns exactly one `v5_bigger_fish` failure naming minnow and perch with the violated field in `detail`. `pike.bar_size` 0.31 returns exactly two failures, (minnow, pike) and (perch, pike). Given TROUT added, V5 passes. A species that already failed V3 produces no V5 failure.
-- **AC-37 [Unit, F2]** At `V_REEL_START` 2.5, reel time is minnow 2.4 to 4.8 s, perch 6 to 12 s, pike 12 to 22 s; STARTER at `T` 30 raises no `f2_reel_time` warning. `perch.meter_max` 75 (reel time exactly 30) raises it naming perch; 74.5 does not. `pike.meter_max` 100 raises none, because pike is Super hard at every quality and so exempt.
-- **AC-38 [Unit, F3]** At `V` 2.5, `T` 30, reductions 0: `outside_allowance` is 0.60 for perch at M = 30, 0.84 for minnow at M = 12, 0.2667 (within 1e-4) for pike at M = 55; the `V` at which pike at M = 55 reaches 0.40 is 3.0556 (within 1e-3). For Easy and Medium `f_req` + `outside_allowance` = 1. Pike Super hard at M = 42.5 gives `f_req` 0.8333 (within 1e-3), and with reductions 0.5 gives 0.7593 (within 1e-3).
-- **AC-39 [Unit, F3 check]** STARTER raises no `f3_outside_allowance` warning (the lowest value of an Easy or Medium species is 0.60). `perch.meter_max` 50 (allowance 0.3333) raises it naming perch and `meter_max`; 45 (exactly 0.40) does not. `pike.meter_max` 55 raises none.
+- **AC-36 [Unit, V5]** Each of `perch.bar_size` 0.30, `perch.challenge` 0.5 and `perch.tip_factor` 1.0 (each equal to minnow's value, so the strict comparison fails) returns exactly one `v5_bigger_fish` failure naming minnow and perch with the violated field in `detail`. A bigger fish with a larger `tip_factor` fails: `minnow.tip_factor` 0.7 returns exactly one failure, (minnow, perch), listing `tip_factor` (0.7 > 0.8 is false; minnow against pike still passes, 0.7 > 0.6); `pike.tip_factor` 0.85 returns exactly one failure, (perch, pike), listing `tip_factor` (0.8 > 0.85 is false; minnow against pike passes, 1.0 > 0.85). `pike.bar_size` 0.31 returns exactly two failures, (minnow, pike) and (perch, pike). Given TROUT added, V5 passes. A species that already failed V3 (for example `perch.tip_factor` 1.2) produces no V5 failure for any pair. Changing any rating tier's `bar_speed` or `drift_speed` never produces a V5 failure.
+- **AC-37 [Unit, F2]** At `V_REEL_START` 2.5, `LINE_MIN` 20 and `LINE_MAX` 30, reel time is 8 s to 12 s for minnow, perch and pike alike (20 / 2.5 and 30 / 2.5); STARTER at `T` 30 raises no `f2_reel_time` warning. With `LINE_MAX` 75 (reel time exactly 30) it raises two warnings, naming minnow and perch (the two species that can be Easy or Medium at starter gear); with `LINE_MAX` 74.5 (29.8 s) it raises none. `LINE_MAX` 100 raises none naming pike, because pike is Super hard at every quality and so exempt (the warnings for minnow and perch remain).
+- **AC-38 [Unit, F3]** At `V` 2.5, `T` 30, reductions 0: `outside_allowance` is 0.60 for perch at M = 30, 0.7333 (within 1e-4) for minnow or perch at M = 20, and 0.60 for a Pike treated as Medium at M = 30; the `V` at which M = 30 reaches 0.40 is 1.6667 (within 1e-3). For Easy and Medium `f_req` + `outside_allowance` = 1. Pike Super hard (pb_eff 4.0) gives `f_req` 0.7436 at M = 25, 0.7692 at M = 30 and 0.7179 at M = 20 (each within 1e-3), and with reductions 0.5 (pb_eff 2.0) at M = 25 gives `(25/30 + 2.0) / (2.5 + 2.0) = 0.6296` (within 1e-3).
+- **AC-39 [Unit, F3 check]** STARTER raises no `f3_outside_allowance` warning (the lowest value of an Easy or Medium species is 0.60 at `LINE_MAX` 30). With `LINE_MAX` 50 (allowance `1 − 50/75` = 0.3333) it raises two warnings naming minnow and perch with the argument `LINE_MAX`; with `LINE_MAX` 45 (exactly 0.40) it raises none. With `LINE_MAX` 55 it raises none naming pike (Super hard, exempt). With `V` 1.7 and `LINE_MAX` 30 it raises none (allowance `1 − 30/51` = 0.4118); with `V` 1.6 it raises two (allowance `1 − 30/48` = 0.375).
 - **AC-40 [Unit, F4]** Perfect perch with lure bonus 0.10 gives 0.154; Normal minnow with lure bonus 1.0 gives 0.6 (the cap) and with 0.5 gives 0.45. With no lure, the smallest `bar_size × bar_factor` over all species and qualities is 0.084 (Perfect pike); Perfect minnow is 0.21 and Perfect perch 0.14.
 - **AC-41 [Unit, F4 check]** STARTER passes the floor check. `pike.bar_size` 0.06 (product 0.042) returns an `f4_bar_floor` failure naming pike and `bar_size`; 0.0715 passes. With `BAR_SIZE_MIN` 0.09, STARTER fails naming pike.
 - **AC-42 [Unit, F5]** At `P_START` 1.0, R = challenge × challenge_mult is: minnow 0.500, 0.540, 0.580, 0.620 (all `easy`); perch 1.000, 1.080, 1.160, 1.240 (all `medium`); pike 2.200, 2.376, 2.552, 2.728 (all `super_hard`), at normal, fine, excellent and perfect. The smallest R is 0.5 and the largest 2.728.
@@ -479,11 +500,14 @@ Registry entries owned by this system (added in the registry step): `bar_size_ma
 | 6 | **The XP half is resolved 2026-11-17 (amendment X6):** Angler XP & Level F1 rounds half up once on the final product, minimum 1. **The price half is still open:** rounding of prices after the quality multiplier (a Fine Minnow sells for 6.25) | Shop GDD | When the Shop is designed |
 | 7 | No species is `rare` yet, so the rarity shift toward `rare` is untestable on real data | Content (post-MVP species) | Before the first rare species |
 | 8 | Difficulty Rating must guarantee starter power P is at least 1.0; below 0.992 a Perfect Perch becomes Hard (F5) | Difficulty Rating GDD | When it is designed |
-| 9 | The catch plan (Catch Roller) must carry the species pull-back and the rating's `pull_back_factor`, so the Fishing Duel does not need to read this system | Catch Roller GDD | When it is designed |
+| 9 | The catch plan (Catch Roller) must carry the species pull-back and `tip_factor`, the rating's `pull_back_factor`, `bar_speed` and `drift_speed`, and the rolled line length, so the Fishing Duel does not need to read this system | Catch Roller GDD | When it is designed |
 | 10 | A pool's rating from the average challenge reads lower than its worst fish (about Hard for a Deep pool, Super hard for a Moonlit pool, whose bites are 40% and 80% Pike); how to show the worst case (for example a "?" marker) | Difficulty Rating GDD | When it is designed |
 | 11 | Whether the Harbour region hosts pools, and with which pool-type weights (it takes `region_default` today) | Island GDD (its own open question) | When pool use of the Harbour is decided |
-| 12 | `BAR_SIZE_MIN` 0.05 must be confirmed against the marker size, and `T`, `V_REEL_START` and `P_START` replaced by the real values | Fishing Duel, Gear & Stat Engine, Difficulty Rating GDDs | When those are designed |
+| 12 | `BAR_SIZE_MIN` 0.05 must be confirmed against the tip size, and `T`, `V_REEL_START`, `P_START`, `LINE_MIN` and `LINE_MAX` replaced by the real values | Fishing Duel, Gear & Stat Engine, Difficulty Rating GDDs | When those are designed |
 | 13 | V12 stays silent for a species that appears only in the fish table of an unspawnable pool type | This GDD (later pass) | Optional |
 | 14 | Per-fish time-of-day multipliers (PLAN.md §7.6) were left out of the MVP on purpose; revisit if pool types alone cannot express a night-only fish | Design | After play testing |
+| 15 | The prototype found Hard and Super hard pull-back too strong for starter gear. `pull_back` and `pull_back_factor` are unchanged here; the strength is to be tuned by gear, fish and lure | Gear & Stat Engine, Fishing Duel and Lures GDDs, then a tuning pass here | Before the first balance pass |
+| 16 | Equal line lengths mean a Pike has the same reel time and outside allowance as a Minnow (F2, F3), so a Pike may be Medium at starter gear if its rating allowed it; confirm that fish difficulty is carried by bar size, tip factor, pull-back and rating tier alone | Design (creative-director if it affects fish identity) | After play testing |
+| 17 | Tier `bar_speed` and `drift_speed` are playtested placeholders; whether `drift_speed` should also depend on the species is open | Fishing Duel GDD | After play testing |
 
 **Tuning Knobs** are not authored as a separate section at the `standard` tier: the data tables themselves are the knobs, and `BAR_SIZE_MAX` and `BAR_SIZE_MIN` are listed with their ranges under Formulas. All starter numbers are placeholders from PLAN.md and the specialist's design check, to be tuned in play.

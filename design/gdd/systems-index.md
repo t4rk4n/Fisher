@@ -2,7 +2,7 @@
 
 > **Status**: Approved (system set, dependencies and priorities confirmed by the user)
 > **Created**: 2026-10-27
-> **Last Updated**: 2026-10-27
+> **Last Updated**: 2026-11-29
 > **Source Concept**: design/gdd/game-concept.md (Draft, 2026-11-29; the brief and PLAN.md hold supporting detail)
 
 ---
@@ -21,10 +21,10 @@ Fisher is a portrait 2D top-down game for browsers and phones. The player walks 
 - **World Clock** — Time of day (dawn, day, dusk, night), about 24 real minutes per day, running only on the island. It drives spawn weights; the visual tint is out of scope.
 - **Pool Spawner** — Keeps 8 pools alive, picks type, size and anchor by region and time weights (plus hat boosts), expires pools after 2–4 minutes, removes a pool once fished, and respawns after a few seconds.
 - **Pool Interaction & Entry** — Detects when the player is near a pool, checks they can fish (Pole, Reel and Line equipped), shows the prompt with the difficulty rating, and starts the fishing scene on the button press.
-- **Fishing Duel** — The 30-second power-bar duel: a rising/falling power marker, a moving fish bar, line meters, and difficulty-dependent pull-back. It plays out a catch that was already decided.
-- **Catch Roller** — Decides the whole catch when the lure is confirmed: species, individual size, quality, start meters, bar size and speed, and the rating for this fish.
+- **Fishing Duel** — The 30-second power-bar duel: a power bar that rises while held and falls on release, with a darker tip that must touch a never-still fish bar, line meters, and difficulty-dependent pull-back. It plays out a catch that was already decided.
+- **Catch Roller** — Decides the whole catch when the lure is confirmed: species, individual size, quality, start meters (20–30 m for every fish), fish bar size, tier-based speed and drift, tip size, and the rating for this fish.
 - **Difficulty Rating** — Combines player power (level plus all gear) with a fish's challenge into Easy / Medium / Hard / Super hard, for both pools and individual fish. It is a pure function, which avoids a loop with the Catch Roller.
-- **Fish & Pool Data** *(inferred)* — The data tables for fish species and pool types: bar size and speed, meter ranges, pull-back, challenge, XP, sell price, and each pool type's region and time weights.
+- **Fish & Pool Data** *(inferred)* — The data tables for fish species and pool types: bar size, tip factor, pull-back, challenge, XP, sell price, the rating tiers' bar speed and drift, and each pool type's region and time weights.
 - **Angler XP & Level** — XP from catches, the level curve, and the small level bonus that feeds player power.
 - **Fishdex** — The collection log of species caught, with count, best size and best quality. Basic version only.
 - **Gear & Stat Engine** — Pole, Reel and Line definitions and the pure function that combines equipped items (and the level bonus) into effective stats. It reads level as an input; until Angler XP exists the first playable runs at level 1.
@@ -176,7 +176,7 @@ Nothing is currently assigned to Alpha or Full Vision: every system in the brief
 | 23 | Shop & Fishdex Screens | Vertical Slice | Presentation | ux-designer | M |
 | 24 | Save & Load | Vertical Slice | Polish | game-designer, godot-specialist | M |
 
-Effort estimates: S = 1 session, M = 2–3 sessions, L = 4+ sessions. The Fishing Duel is worth prototyping (`/prototype`) in parallel with these GDDs.
+Effort estimates: S = 1 session, M = 2–3 sessions, L = 4+ sessions. The Fishing Duel was prototyped on 2026-11-29 (verdict PROCEED, `prototypes/fishing-duel-concept/REPORT.md`).
 
 ---
 
@@ -193,7 +193,7 @@ None found. Two near-cycles were resolved by contract and must be honored in the
 
 | System | Risk Type | Risk Description | Mitigation |
 |--------|-----------|------------------|------------|
-| Fishing Duel | Design | The game rides on how the bar feels; rise/fall rates, fish-bar speeds and pull-back may feel unfair or dull | Prototype early with hard-coded stats and a dev switch for difficulty; tuning pass on a phone |
+| Fishing Duel | Design | The game rides on how the bar feels. The 2026-11-29 prototype proved the feel for one tester on keyboard and mouse; still open: Hard and Super hard pull-back at starter gear, a fresh player, and phone touch | A second, fresh tester; a phone test in the web-export spike; tune pull-back by gear, fish and lure |
 | Difficulty Rating | Design | One number from level, gear and fish challenge must feel fair across the whole progression | Pure function with a printed balance table (fish × gear × level); tunable thresholds |
 | Pool Spawner | Design | Weighted random with a fixed count and single-use pools can feel empty, repetitive or unfair | Simulation tests of the weights (region and time) and of the constant count |
 | Island World & Collision | Scope | Hand-authoring a 64×64 map and 40–60 anchors is the largest content task in the MVP | Start with a small test map and grow it; validate anchors automatically |
@@ -219,7 +219,8 @@ None found. Two near-cycles were resolved by contract and must be honored in the
 
 - [x] Review and approve this systems enumeration
 - [ ] Design MVP-tier systems first (use `/design-system [system-name]`), starting with Input & Touch Controls
-- [ ] Prototype the Fishing Duel with `/prototype` to validate the bar feel
+- [x] Prototype the Fishing Duel with `/prototype` to validate the bar feel (2026-11-29, PROCEED)
+- [x] Amend the four duel GDDs (Catch Roller, Fishing Duel, Gear & Stat Engine, Fish & Pool Data) and the registry from the prototype report (2026-11-29)
 - [ ] Run `/design-review` on each completed GDD
 - [ ] Run `/gate-check technical-setup` when MVP systems are designed
 - [ ] Validate the highest-risk systems with `/vertical-slice` before committing to Production

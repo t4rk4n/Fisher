@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: "2026-11-28"
+last_updated: "2026-11-29"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -84,15 +84,13 @@ entities:
     size_class: small
     rarity: common
     bar_size: 0.30
-    bar_speed: 0.55
-    meter_min: 6
-    meter_max: 12
+    tip_factor: 1.0
     pull_back: 0.6
     challenge: 0.5
     xp: 10
     sell_price: 5
     added: 2026-11-01
-    revised: ""
+    revised: 2026-11-29 # bar_speed, meter_min and meter_max removed (speed comes from the rating tier, line is 20-30 m for every fish); tip_factor added (prototypes/fishing-duel-concept/REPORT.md)
 
   - name: perch
     status: active
@@ -113,15 +111,13 @@ entities:
     size_class: medium
     rarity: common
     bar_size: 0.20
-    bar_speed: 0.35
-    meter_min: 15
-    meter_max: 30
+    tip_factor: 0.8
     pull_back: 1.0
     challenge: 1.0
     xp: 30
     sell_price: 20
     added: 2026-11-01
-    revised: ""
+    revised: 2026-11-29 # bar_speed, meter_min and meter_max removed (speed comes from the rating tier, line is 20-30 m for every fish); tip_factor added (prototypes/fishing-duel-concept/REPORT.md)
 
   - name: pike
     status: active
@@ -142,15 +138,13 @@ entities:
     size_class: large
     rarity: uncommon
     bar_size: 0.12
-    bar_speed: 0.20
-    meter_min: 30
-    meter_max: 55
+    tip_factor: 0.6
     pull_back: 1.6
     challenge: 2.2
     xp: 80
     sell_price: 80
     added: 2026-11-01
-    revised: "" # challenge was 1.8 in PLAN.md; raised to 2.2 in fish-and-pool-data.md so a Normal Pike stays Super hard until player power 1.26 (level 14 with the starter gear)
+    revised: 2026-11-29 # challenge was 1.8 in PLAN.md; raised to 2.2 in fish-and-pool-data.md so a Normal Pike stays Super hard until player power 1.26 (level 14 with the starter gear). 2026-11-29: bar_speed, meter_min and meter_max removed (speed comes from the rating tier, line is 20-30 m for every fish); tip_factor added (prototypes/fishing-duel-concept/REPORT.md)
 
 # Example (remove when first real entry is added):
 #
@@ -603,14 +597,16 @@ formulas:
       - design/gdd/fishing-duel.md
     variables:
       - meter_base
+      - LINE_MIN
+      - LINE_MAX
       - m_lure
       - m_line
       - METER_FLOOR
-    output_range: [3, 55]
-    expression: "start = max(METER_FLOOR, meter_base * (1 - m_lure) * (1 - m_line))"
-    notes: "A fish's start meters in the catch plan. Difficulty Rating does not apply the floor (it uses no meters)."
+    output_range: [3, 30]
+    expression: "start = max(METER_FLOOR, meter_base * (1 - m_lure) * (1 - m_line)), with meter_base = LINE_MIN + u * (LINE_MAX - LINE_MIN) and u the size draw lifted by the pool size"
+    notes: "A fish's start meters in the catch plan. Difficulty Rating does not apply the floor (it uses no meters). Every species uses the same 20-30 m line (it was 6-55 m by species before the 2026-11-29 prototype). The 3 m floor can no longer bind: the smallest start is 20 * 0.5 * 0.8 = 8 m."
     added: 2026-11-03
-    revised: ""
+    revised: 2026-11-29
 
   - name: required_in_bar_fraction
     status: active
@@ -624,9 +620,9 @@ formulas:
       - T
     output_range: [0, 1]
     expression: "f_hi = (M0 / T + pb_eff) / (V + pb_eff); f_lo = M0 / (V * T); the real requirement lies in [f_lo, f_hi] (equal when pb_eff = 0)"
-    notes: "Fraction of the duel time the marker must overlap the fish bar to land the fish (pull-back acts only off the bar). Stays below 1 over designed data (M0 up to 55, V at least 2.5, pb_eff up to 4.0) only for T of about 26 s or more: 0.897 at T = 30, 1.0385 at T = 20. Restates and reconciles Fish & Pool Data F3 (its f_req is f_hi)."
+    notes: "Fraction of the duel time the tip of the power bar must touch the fish bar to land the fish (pull-back acts only off the bar). Stays below 1 over designed data (M0 up to 30, V at least 2.5, pb_eff up to 4.0) for any T above M0 / V = 12 s: 0.769 at T = 30, 0.846 at T = 20 (it was 0.897 at T = 30 with M0 up to 55). The safe range of T stays 26-40 s until a fresh tester has played. Restates and reconciles Fish & Pool Data F3 (its f_req is f_hi)."
     added: 2026-11-07
-    revised: ""
+    revised: 2026-11-29
 
   - name: time_text
     status: active
@@ -997,6 +993,102 @@ constants:
     added: 2026-11-01
     revised: ""
 
+  - name: fish_bar_speed_easy
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+    value: 0.55
+    unit: power bar lengths per second (the fast move of the fish bar, before gear bar_slow)
+    added: 2026-11-29
+    revised: ""
+
+  - name: fish_bar_speed_medium
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+    value: 0.80
+    unit: power bar lengths per second (the fast move of the fish bar, before gear bar_slow)
+    added: 2026-11-29
+    revised: ""
+
+  - name: fish_bar_speed_hard
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+    value: 1.10
+    unit: power bar lengths per second (the fast move of the fish bar, before gear bar_slow)
+    added: 2026-11-29
+    revised: ""
+
+  - name: fish_bar_speed_super_hard
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+    value: 1.50
+    unit: power bar lengths per second (the fast move of the fish bar, before gear bar_slow)
+    added: 2026-11-29
+    revised: ""
+
+  - name: fish_drift_speed_easy
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+    value: 0.05
+    unit: power bar lengths per second (the slow drift of the fish bar while it rests; gear bar_slow does not slow it)
+    added: 2026-11-29
+    revised: ""
+
+  - name: fish_drift_speed_medium
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+    value: 0.07
+    unit: power bar lengths per second (the slow drift of the fish bar while it rests; gear bar_slow does not slow it)
+    added: 2026-11-29
+    revised: ""
+
+  - name: fish_drift_speed_hard
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+    value: 0.10
+    unit: power bar lengths per second (the slow drift of the fish bar while it rests; gear bar_slow does not slow it)
+    added: 2026-11-29
+    revised: ""
+
+  - name: fish_drift_speed_super_hard
+    status: active
+    source: design/gdd/fish-and-pool-data.md
+    referenced_by:
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+    value: 0.14
+    unit: power bar lengths per second (the slow drift of the fish bar while it rests; gear bar_slow does not slow it)
+    added: 2026-11-29
+    revised: ""
+
   - name: lure_meter_max
     status: active
     source: design/gdd/lures.md
@@ -1325,7 +1417,33 @@ constants:
       - design/gdd/fishing-duel.md
     value: 3
     unit: meters
+    notes: "A guard only since 2026-11-29: the smallest start is 20 * 0.5 * 0.8 = 8 m, so the floor cannot bind. It must stay at or below line_min."
     added: 2026-11-03
+    revised: 2026-11-29
+
+  - name: line_min
+    status: active
+    source: design/gdd/catch-roller.md
+    referenced_by:
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+      - design/gdd/fish-and-pool-data.md
+      - design/gdd/lures.md
+    value: 20
+    unit: meters (the smallest line a fish starts with, before lure and Line; the same for every species)
+    added: 2026-11-29
+    revised: ""
+
+  - name: line_max
+    status: active
+    source: design/gdd/catch-roller.md
+    referenced_by:
+      - design/gdd/catch-roller.md
+      - design/gdd/fishing-duel.md
+      - design/gdd/fish-and-pool-data.md
+    value: 30
+    unit: meters (the largest line a fish starts with, before lure and Line; the same for every species)
+    added: 2026-11-29
     revised: ""
 
   - name: quality_bonus_max
@@ -1392,6 +1510,16 @@ constants:
     value: 1.2
     unit: seconds
     added: 2026-11-07
+    revised: ""
+
+  - name: fish_drift_flip_at
+    status: active
+    source: design/gdd/fishing-duel.md
+    referenced_by:
+      - design/gdd/fishing-duel.md
+    value: 0.5
+    unit: fraction of the rest (the fish bar switches its drift direction once, when this share of the dwell has passed)
+    added: 2026-11-29
     revised: ""
 
   - name: duel_max_substep
