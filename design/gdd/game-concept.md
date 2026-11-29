@@ -97,7 +97,7 @@ You are a fisher who gets stronger by getting better. Every pool in the water is
 ## Core Loop
 
 ### Moment-to-Moment (30 seconds)
-The duel: hold one control to raise a marker up a vertical power bar and release to let it fall, keeping the marker over a moving fish bar so the line reels in and the meters fall, against a 30 s timer. A hard fish drags line back out whenever the marker is off the bar. The species, size and quality were already rolled at cast, so the duel itself contains no luck and only decides whether you land the catch. The pull-back behaviour follows the hooked fish's own rating.
+The duel: hold one control to fill a power bar from the bottom (the level rises while you hold and falls when you release). The darker tip at the top of the fill must touch the moving fish bar to reel the line in, against a 30 s timer. The fish bar is never still: it drifts slowly, switches direction, then moves fast to a new spot, and it moves faster the harder the fish. The Pole sets how fast the power bar rises and falls, and the tip size depends on the fish and the gear. A hard fish drags line back out whenever the tip is off the bar. Every fish starts with 20-30 m of line. The species, size and quality were already rolled at cast, so the duel itself contains no luck and only decides whether you land the catch. The pull-back behaviour follows the hooked fish's own rating.
 
 ### Short-Term (5-15 minutes)
 Walk to a live pool, read its rating, press the button, choose a lure, duel, then (from the Vertical Slice) sell and buy. Pools time out or vanish once fished, so there is always another to find.
@@ -210,7 +210,8 @@ Pillars 1 and 2 pull against each other on purpose: they hold the challenge-and-
 ## Risks and Open Questions
 
 ### Design Risks
-- The duel's feel is unproven: no prototype exists, and 24 GDDs are written around it.
+- The duel's feel is proven only for one internal tester: a throwaway prototype (3 builds, 21 logged duels) was confirmed and rated PROCEED (`prototypes/fishing-duel-concept/REPORT.md`). Practice gain and the Hard tier still need a fresh player, and touch and phone feel are untested. The 24 GDDs were written before the prototype and 7 need amending.
+- Hard and Super hard pull-back is too strong for starter gear. Gear, fish and lure scaling must fix it, and all duel numbers are starting values to tune.
 - The difficulty rating and the luck/skill balance need tuning, and four core GDDs still need revision.
 
 ### Technical Risks
@@ -224,7 +225,7 @@ Pillars 1 and 2 pull against each other on purpose: they hold the challenge-and-
 - The scope tiers below are estimates, not measured velocity.
 
 ### Open Questions
-- Is the duel fun enough to repeat? A throwaway duel prototype (power bar, fish bar, 30 s timer, 3 fish) answers it.
+- Is the duel fun for a fresh player and on a phone? Answered for one internal tester on keyboard and mouse (`prototypes/fishing-duel-concept/REPORT.md`, PROCEED). A second tester and a touch test on a real phone are still open.
 - Which MVP list governs, the brief's or the systems index's? This document settles it: MVP is the core loop; Shop, XP, Fishdex, hats and save/load are Vertical Slice. The brief and the index must be updated to match.
 - Do the three web-export risks hold on a real phone? A web-export spike answers it.
 
@@ -261,8 +262,9 @@ All timelines are unsourced estimates, not measured velocity. Replace them after
 ## Next Steps
 
 - [ ] Run `/design-review design/gdd/game-concept.md`
-- [ ] Prototype the duel (`/prototype fishing duel`) and spike the web export on a real phone
+- [x] Prototype the duel (`/prototype fishing duel`): PROCEED, see `prototypes/fishing-duel-concept/REPORT.md`
+- [ ] Spike the web export on a real phone (input suppression, save storage, map data in the export)
 - [ ] Write the art bible (`/art-bible`) from the Visual Identity Anchor
-- [ ] Re-run `/gate-check` for Concept → Systems Design
-- [ ] Update `design/game-brief.md` and `design/gdd/systems-index.md` so both use the MVP list above
-- [ ] Revise the Needs Revision GDDs with what the prototype shows
+- [x] Re-run `/gate-check` for Concept → Systems Design: CONCERNS accepted, stage is now Systems Design
+- [x] Update `design/game-brief.md` and `design/gdd/systems-index.md` so both use the MVP list above
+- [ ] Amend the GDDs the prototype changed (fishing-duel, catch-roller, gear-stat-engine, fish-and-pool-data, registry, systems index), then revise the other Needs Revision GDDs

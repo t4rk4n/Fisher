@@ -2,7 +2,7 @@
 
 PROTOTYPE - NOT FOR PRODUCTION. Throwaway code: never import it from `src/`, and rewrite it from scratch if the concept is proven.
 
-**Date**: 2026-11-29 · **Engine**: Godot 4.7.2 (GDScript) · **Status**: in-progress
+**Date**: 2026-11-29 · **Engine**: Godot 4.7.2 (GDScript) · **Status**: concluded - PROCEED (see [REPORT.md](REPORT.md))
 
 ## Hypothesis
 
@@ -39,4 +39,6 @@ Simplified: start meters are random between the species' min and max; P is a sel
 
 **Bot check, build 2** (tracker with no prediction, 0.2 s reaction, 100 duels each): Easy 100%, Medium 98-100%, Hard 20% (0% with a 0.5 s reaction), Super hard 0%. The bot only lags the fish's current position and does not anticipate, so a human may do much better on the fast fish. Treat it as a rough ceiling check, not a prediction.
 
-**Build 2 playtest:** pending.
+**Playtest 2 (user, builds 2 and 3):** the hard fish (Pike) was almost impossible because its pull-back is too strong, fixable by gear and number tuning; the fish bar rested still too much. Build 3 changed that: the fish bar drifts slowly while resting (0.05 / 0.07 / 0.10 / 0.14 bar lengths/s by tier), switches direction once, then makes the fast move. The Medium fish felt "not too hard and not too easy". After build 3: "much better now", crediting the drifting bar, the power bar with the dark tip, and the new fish speeds and 20-30 m line.
+
+**Verdict: PROCEED** (hypothesis CONFIRMED by the tester; one internal tester, so practice gain and distinct difficulties still need a fresh player). Full report: [REPORT.md](REPORT.md). Numbers are to be tuned later per fish, gear and lure, and gear must be able to make the power bar faster or slower.
