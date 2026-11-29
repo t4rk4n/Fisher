@@ -3,7 +3,7 @@
 > **Status**: Approved (system set, dependencies and priorities confirmed by the user)
 > **Created**: 2026-10-27
 > **Last Updated**: 2026-10-27
-> **Source Concept**: design/game-brief.md (no design/gdd/game-concept.md or pillars file exists yet; supporting detail in PLAN.md)
+> **Source Concept**: design/gdd/game-concept.md (Draft, 2026-11-29; the brief and PLAN.md hold supporting detail)
 
 ---
 
