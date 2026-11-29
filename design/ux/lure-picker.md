@@ -301,9 +301,9 @@ Screenshots are retained in `production/qa/evidence/`, each at W 300 and W 1200.
 | # | Question | Owner | Needed by |
 |---|---|---|---|
 | 1 | No player journey map. Context on arrival is assumed from the GDDs | user | Before sign-off |
-| 2 | Keyboard row choice needs Input amendment L2. Without it a keyboard player can't choose a lure, which breaks the keyboard-parity elevation, so L2 must be applied before ship | game-designer, Input | Before epics |
-| 3 | Back is now an arrow plus the word "Back", 40 px wide, with the title plate starting at x 48 (decision 2026-11-28). Amend the Lure Picker GDD | game-designer | Before epics |
-| 4 | The hardest block now reads "Up to {tier}" (library decision). Amend the GDD and re-run its overflow check, because the block grows from about 86 to about 98 px | game-designer | Before epics |
+| 2 | RESOLVED 2026-11-29 (amendment L2 recorded in the Input GDD: keyboard row choice) | game-designer, Input | Done |
+| 3 | RESOLVED 2026-11-29 (Lure Picker & Catch Result GDD amended: Back is an arrow plus "Back", 40 px, title plate at x 48) | game-designer | Done |
+| 4 | RESOLVED 2026-11-29 (GDD amended for the "Up to {tier}" hardest block and its overflow check) | game-designer | Done |
 | 5 | A fourth lure needs a scroll or paging design before it ships (GDD Open Question 3). Deferred by decision | ux-designer, Lures | Before a fourth lure |
 | 6 | Keep both CAST and the action button as confirms (decision 2026-11-28). Check in a phone playtest (GDD Open Question 10) | game-designer | Phone playtest |
 | 7 | At W 300 the detail panel, notice and CAST strip are only a few px apart and may read as one slab, and the 6×6 hardest chip is the weakest cue | ux-designer | Phone playtest |
@@ -313,4 +313,4 @@ Screenshots are retained in `production/qa/evidence/`, each at W 300 and W 1200.
 | 11 | Should confirming a lure make it the default through `equip_lure`? The Lure slot is empty for the whole MVP (GDD Open Question 2) | game-designer | Before the Shop ships |
 | 12 | The cast's consequences (roll, spend the lure, mark the pool) are persistent and happen in the duel. Flagged for the architecture team | technical-director | ADR |
 | 13 | Contrast figures and the pixel font's glyphs are unverified (GDD Open Questions 12 and 13) | ux-designer | Before the Polish gate |
-| 14 | Add a hardest-tier variant ("Up to {tier}" with a 6×6 chip) to the Rating Badge pattern, and consider a shared effect-panel pattern, since the Bag needs a similar plain-text panel | ux-designer | Next library edit |
+| 14 | RESOLVED 2026-11-29 (library gained the Up-to-tier Rating Badge variant and the Shared Effect Panel) | ux-designer | Done |

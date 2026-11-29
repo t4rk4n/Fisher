@@ -2,7 +2,7 @@
 
 > **Status**: In Review
 > **Author**: user + ux-designer
-> **Last Updated**: 2026-11-28
+> **Last Updated**: 2026-11-29
 > **Template**: Accessibility Requirements
 
 ## Accessibility Tier Definition
@@ -141,7 +141,7 @@ No sound effects are in scope, so there are none to audit. Fill this table when 
 |---|---|---|---|---|---|---|
 | Input & Touch Controls | Joystick shown only while touched | 48 px targets, one-hand, no remapping | None | None | Partial | Remapping out of scope |
 | Island World & Collision | None | None | Pools found by exploring | None | Yes | No pool map (brief) |
-| Scene Flow & Transitions | Full-screen wipe on every transition | None | Pause menu, error screens | None | Partial | Wipe is one sweep, not repeated. Verify it has no flash (test plan) |
+| Scene Flow & Transitions | Full-screen wipe on every transition | None | Pause menu, error screens | None | Partial | Wipe is one sweep, not repeated. Verify it has no flash (test plan). Error screens: UX spec written (`design/ux/boot-error.md`, colour-as-only audit done): 48 CSS px buttons, no motion, no timers, not pausable. Keyboard path via `nav` in the Error context needs the Input amendment. Contrast and colour-blind checks pending |
 | World Clock | Phase icon, four shapes | None | None | None | Yes | |
 | Camera & Portrait Viewport | Fixed 6×8 px text scaled to fit | None | None | None | Partial | No text-size setting |
 | Player Character & Movement | None | Stick or key held to move | None | None | Partial | No auto-run |
@@ -158,11 +158,11 @@ No sound effects are in scope, so there are none to audit. Fill this table when 
 | Hats | None | None | None | None | N/A | |
 | Inventory & Currency | Coin total | None | None | None | Yes | |
 | Shop | None | None | Confirm on big spends | None | Yes | |
-| Save & Load | None | None | Failure notices | None | Partial | Notice placement open (HUD Open Question 8) |
+| Save & Load | None | None | Failure notices | None | Partial | UX spec written (`design/ux/boot-error.md`, colour-as-only audit done): failure notices placed as a one-time Notice Modal (HUD Open Question 8 resolved), 48 CSS px buttons, no motion, no timers. Keyboard path via `nav` in the Error context needs the Input amendment. Contrast and colour-blind checks pending |
 | HUD & Interaction Prompt | Contrast, flashes | 48 px targets | None | None | Partial | Spec in review; contrast, colour-blind and flash checks unverified |
 | Lure Picker & Catch Result | Highlight, stars, banner | 48 px targets | Notice and storage lines | None | Partial | UX specs written (`lure-picker.md`, `catch-result-card.md`, colour-as-only audits done). Keyboard lure choice needs Input amendment L2. Contrast and colour-blind checks pending |
-| Inventory & Equipment Screen | Stat deltas | 48 px targets | Seven-stat comparison | None | Partial | UX spec not authored |
-| Shop & Fishdex Screens | Lists | 48 px targets | Confirm, refusal words | None | Partial | UX specs not authored |
+| Inventory & Equipment Screen | Stat deltas | 48 px targets | Seven-stat comparison | None | Partial | UX spec written (`inventory-equipment-screen.md`, colour-as-only audit done). Contrast and colour-blind checks pending |
+| Shop & Fishdex Screens | Lists | 48 px targets | Confirm, refusal words | None | Partial | Shop UX spec written (`shop.md`, colour-as-only audit done). Fishdex UX spec not authored. Contrast and colour-blind checks pending |
 
 ---
 
@@ -206,6 +206,7 @@ No sound effects are in scope, so there are none to audit. Fill this table when 
 |---|---|---|---|---|---|
 | 2026-11-28 | Internal: ux-designer (this session) | Tier commitment | HUD spec and the GDDs' UI Requirements | Tier committed at Basic with four elevations. No measurements taken: contrast, colour-blind and flash checks are all unverified | Open |
 | 2026-11-28 | Internal: `/ux-review` | Spec review | `design/ux/hud.md` | First run: accessibility NOT ASSESSED for lack of a tier. After this document: APPROVED, accessibility compliant at spec level only. Contrast, colour-blind, flash and phone-legibility measurements still unrun | Spec approved; measurements open |
+| 2026-11-29 | Internal: ux-designer (this session) | Spec changeset | `design/ux/boot-error.md` and the UX specs that state the action button's rectangle | Boot-error spec approved (keyboard path via `nav` needs the Input amendment, 48 CSS px buttons, colour independence, no motion, no timers). Reduce flashing scope widened to the duel's chevrons, ripples and hold hint, and the result card shown at once. Action-button rectangle corrected to x 127–175, y 267–315 at W 300 (Input F6). No measurements taken | Spec approved; measurements open |
 
 ---
 

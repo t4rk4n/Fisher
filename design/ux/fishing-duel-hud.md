@@ -308,14 +308,14 @@ Screenshots are retained in `production/qa/evidence/`, each at W 300 and W 1200.
 | # | Question | Owner | Needed by |
 |---|---|---|---|
 | 1 | No player journey map. Context on arrival is assumed from the GDDs | user | Before sign-off |
-| 2 | New patterns Power Bar and Progress Bar (and a pip variant of Rating Badge) need adding to the library, and the hold hint is a new cue | ux-designer | Next library edit |
+| 2 | RESOLVED 2026-11-29 (Power Bar, Progress Bar and the pip Rating Badge variant added to the library) | ux-designer | Done |
 | 3 | Where is the line anchored (rod to marker, rod to fish bar)? The GDD doesn't say | art-director, game-designer | Before asset specs |
 | 4 | How is the time left rounded for the digits (round up, like the HUD card)? | game-designer | Before epics |
 | 5 | Right-click behaviour during the duel is not defined | Input | Before epics |
 | 6 | Edge swipes and long-press on a hold-anywhere screen, in a browser. NOT SOURCEABLE | technical-director | ADR |
-| 7 | Apply this spec's decisions to the duel GDD: no scale pop, the card owns the outcome, species and stars shown, the hold cue (closes Duel Open Questions 7, 8, 16 and 17) | game-designer | Before epics |
-| 8 | Reduce flashing now also covers chevrons, ripples and the hold hint. Update the HUD spec, accessibility file and library | ux-designer | Next edits |
-| 9 | The accessibility matrix row for the Fishing Duel moves from Not Started to Partial | ux-designer | Next edit |
+| 7 | RESOLVED 2026-11-29, partly (duel GDD amendment A15 applied). The duel GDD's own Open Question 7 on Give up keyboard access is NOT closed | game-designer | Done |
+| 8 | RESOLVED 2026-11-29 (HUD spec, accessibility file and library updated for Reduce flashing covering chevrons, ripples and the hold hint) | ux-designer | Done |
+| 9 | RESOLVED 2026-11-29 (the matrix row in accessibility-requirements.md already says Partial) | ux-designer | Done |
 | 10 | Check the amber timer digits against their panel for 4.5:1 | ux-designer | Before the Polish gate |
 | 11 | The fixed 30 s timer is an accepted accessibility limitation. Revisit at the Vertical Slice gate | producer | Vertical Slice gate |
 | 12 | The fight-end events (`add_fish`, `award`, the Fishdex record) are persistent and flagged for the architecture team | technical-director | ADR |

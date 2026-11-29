@@ -2,7 +2,7 @@
 
 > **Status**: In Review
 > **Author**: user + ux-designer
-> **Last Updated**: 2026-11-28
+> **Last Updated**: 2026-11-29
 > **Platform Targets**: Web (desktop and phone browsers, portrait 9:16). Input: touch (primary) and keyboard, at feature parity; no hover-only interactions; gamepad not planned. Source: `.claude/docs/technical-preferences.md` (`project.yaml` has no `platform` block).
 > **Template**: HUD Design
 
@@ -226,7 +226,7 @@ The HUD is a pure function of Scene Flow's `mode` and input context plus the val
 | Context | Status (E1–E3) | Pause (E4) | Bag, Fishdex (E5, E6) | Card (E8/E9) | Joystick (E10) | Action button (E7) |
 |---|---|---|---|---|---|---|
 | **Exploration**: Island, Overworld | Shown | Active | Active | While a record exists | While a touch owns it | Idle or Ready |
-| **Menus and paused (island)**: Island, Modal | Shown at `DIM_ALPHA`, not touchable | Hidden | Hidden | Hidden | Never | Confirm |
+| **Menus and paused (island)**: Island, Modal (Bag, Shop, Fishdex) | Covered, not dimmed: each screen is an opaque full-screen panel over the HUD status block | Hidden | Hidden | Hidden | Never | Confirm |
 | **Combat equivalent**: Fishing, Duel | Hidden | Active | Hidden | Hidden | Never | Hold |
 | **Menus and paused (duel)**: Fishing, Modal (picker, result card, pause) | Hidden | Hidden | Hidden | Hidden | Never | Confirm |
 | **Error**: BootError, TransitionError | Hidden | Hidden | Hidden | Hidden | Never | Confirm |
@@ -300,7 +300,9 @@ The HUD has no notification surface: no toasts, banners, queues or message lines
 
 **Held or replayed:** cue timers advance only while their element is drawn, so nothing plays while the HUD is hidden. The one exception is the level flash, which plays on the first drawn frame after a level change earned in the duel. **Never queued:** every cue above. A cue that arrives while its element is hidden is not saved, except the level change, which is detected by comparing the level with the last one drawn.
 
-**Reduce flashing.** When the player setting is on: the Ready ring stays solid, the coin, level and phase flashes become one steady inverted state for the same duration (no alternation), and the expiring time text stays inverted instead of pulsing. The same setting also makes the result card's 0.5 s reveal appear all at once (`design/ux/interaction-patterns.md`, Reveal-and-Dismiss Card).
+**Reduce flashing.** When the player setting is on: the Ready ring stays solid, the coin, level and phase flashes become one steady inverted state for the same duration (no alternation), and the expiring time text stays inverted instead of pulsing. The same setting also covers the duel's cues (`design/ux/fishing-duel-hud.md`): the chevrons and ripples stay static and the "HOLD TO REEL" hint stays solid instead of pulsing. It also makes the result card's 0.5 s reveal appear all at once, so the card shows at once (`design/ux/interaction-patterns.md`, Reveal-and-Dismiss Card).
+
+**Modals and the status block.** The Bag, Shop and Fishdex are opaque full-screen panels, so they cover the status readouts (E1–E3) rather than dim them, and their Back or Close at x 4, y 0 sits on the panel. The lure picker and the result card are duel modals, where the HUD status block is already hidden. They dim the fishing backdrop at `DIM_ALPHA` and do not dim any HUD readout.
 
 ---
 
@@ -366,7 +368,7 @@ Screenshots for every UI criterion are retained in `production/qa/evidence/`, ea
 - [ ] **Margins and bars.** At W 300, 390 and 1200, every readout and button lies inside the game area, nothing is drawn on the letterbox bars, and each top-strip hit square contains its icon.
 - [ ] **Slots.** At W 300 the pause, Bag and Fishdex hit squares are x 151–180, 117–146 and 83–112. Gaps between neighbours are at least 8 CSS px, and slot 2 starts at least 4 px right of the clock icon.
 - [ ] **Exploration.** On the island with no pool in reach: coins, `Lv N` with XP bar, clock, pause, Bag and Fishdex show, no card shows, and the action button is dimmed with no ring. Walking into reach of a pool shows the card on that frame and the button goes bright with a ring that blinks about once per second.
-- [ ] **Contexts.** Under an island modal: status dimmed, no pause, Bag, Fishdex or card, action button Confirm. In the duel: only the pause button and the action button (reel glyph) show. In an error screen: only the action button. During a transition or boot: nothing.
+- [ ] **Contexts.** Under an island modal (Bag, Shop, Fishdex): status covered by the opaque panel, no pause, Bag, Fishdex or card, action button Confirm. In the duel: only the pause button and the action button (reel glyph) show. In an error screen: only the action button. During a transition or boot: nothing.
 - [ ] **Pool card.** Shows the pool type, the size, a chip whose shape matches the tier (circle Easy, square Medium, triangle Hard, star Super hard), the tier word and the time as `M:SS`. An uncertain rating adds `?` and a checker fill. A missing rating omits chip, word and `?` and keeps the card size.
 - [ ] **Shop card.** Standing at the shop door with no pool in reach shows the shop name and a door glyph, with no chip or timer, and the action button goes bright. With a pool in reach, the pool card shows instead.
 - [ ] **Expiring.** At 10 s or less left, the time text alternates inverted and normal twice a second. Opening the pause menu stops the alternation.
@@ -375,7 +377,7 @@ Screenshots for every UI criterion are retained in `production/qa/evidence/`, ea
 - [ ] **Visual budget.** Opaque HUD coverage of the game area is at most 8% on the island with no card, 16% with a card, 25% with the joystick showing and 4% in the duel. At least 60 px of view stays clear above the fisher's feet.
 - [ ] **Touch.** Every HUD button has a hit area of at least 48 CSS px. A touch that starts on the status block, the card or the clock registers no HUD button and publishes no signal, so none of them intercepts a touch.
 - [ ] **Keyboard parity.** P, I and F open the pause menu, the Bag and the Fishdex. A mouse click works on the three top-strip buttons. After a key press the action button is hidden, and the next touch shows it.
-- [ ] **Accessibility.** In a greyscale capture every rating tier, every clock phase and the Idle and Ready button states are still distinguishable. Undimmed text measures at least 4.5:1 against its plate with a contrast tool. With Reduce flashing on, the ring stays solid and no element alternates.
+- [ ] **Accessibility.** In a greyscale capture every rating tier, every clock phase and the Idle and Ready button states are still distinguishable. Undimmed text measures at least 4.5:1 against its plate with a contrast tool. With Reduce flashing on, the ring stays solid and no element alternates, the duel's chevrons and ripples are static and its hold hint is solid, and the result card shows at once.
 - [ ] **Evidence captured.** The following are retained in `production/qa/evidence/`, each at W 300 and W 1200: the island with no prompt; a prompt for each of the four ratings (one with `?`); an expiring pool; the coin flash; the four clock phases; the action button in each state (Idle, Ready, Confirm, Hold); the joystick; the shop door card; and the HUD hidden during a wipe.
 
 ---
@@ -391,7 +393,7 @@ Screenshots for every UI criterion are retained in `production/qa/evidence/`, ea
 | 5 | Reduce flashing: where does the setting persist (Save & Load stores one saved game only) and where is it toggled (proposed: the pause menu, which today holds Resume and Give up)? | user, producer | Before epics |
 | 6 | The accessibility tier is committed (Basic plus four elevations, `design/accessibility-requirements.md`). The contrast and photosensitivity figures are recalled or hand-computed and unverified, and no colour-blind simulation was run. Run the checks in that file's test plan | ux-designer | Before the Polish gate |
 | 7 | Screen-reader and AccessKit behaviour on a Web export is NOT SOURCEABLE from `docs/engine-reference/godot/` | technical-director | ADR |
-| 8 | Where do the Save & Load notices (`restored_previous`, repeated write failure) appear? Decided not on the HUD; the boot-error spec or Save & Load must place them | ux-designer | `design/ux/boot-error.md` |
+| 8 | RESOLVED 2026-11-29: placed by design\ux\boot-error.md as a one-time Notice Modal. (Was: where do the Save & Load notices (`restored_previous`, repeated write failure) appear? Decided not on the HUD.) | ux-designer | `design/ux/boot-error.md` |
 | 9 | Can the fixed card cover a pool to the north of the fisher (GDD Open Question 10)? | user | Phone playtest |
 | 10 | The shop card's word "Enter" is placeholder copy | writer | Before localization |
 | 11 | The satchel and fish glyphs are new and not in the GDD's Visual/Audio. Spec them | art-director | `/asset-spec`, after the art bible |
@@ -400,4 +402,4 @@ Screenshots for every UI criterion are retained in `production/qa/evidence/`, ea
 | 14 | `.claude/docs/technical-preferences.md` lists "Gamepad Support: Partial" but its notes say gamepad is not planned. This spec follows the notes | user | Next `/setup-engine` |
 | 15 | The HUD GDD header still reads "In Review" while the systems index and git log say Approved | producer | Next GDD edit |
 | 16 | RESOLVED 2026-11-28: the library exists at `design/ux/interaction-patterns.md`. This spec's reused patterns (Status Readout with Change Flash, Attention Ring, Dimmed Inactive State, Rating Badge, Top-Strip Icon Button, Pressed Look) are defined there. Add pattern names to the element specs when this spec is next edited | ux-designer | Next edit |
-| 17 | Island modals dim the status readouts rather than hide them, but every modal's Back / Close sits top-left at x 4, y 4, on top of the status block (x 1–57, y 1–25). Do the modals' opaque plates cover the readouts, or must the Back / Close position move? Settle in the modal screen specs and the HUD GDD's modal row | ux-designer | Before the first modal UX spec |
+| 17 | RESOLVED 2026-11-29: the Bag, Shop and Fishdex are each an opaque full-screen panel that covers the HUD status block (x 1–57, y 1–25), so the readouts are covered, not dimmed, and Back / Close stays top-left on the panel (x 4, y 0). The picker and result card are duel modals, where the status block is already hidden. The HUD GDD's modal row still needs the same wording. (Was: dim or hide, and does Back / Close move?) | ux-designer | Before the first modal UX spec |

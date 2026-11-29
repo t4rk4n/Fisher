@@ -1,8 +1,8 @@
 # Fishdex
 
-> **Status**: Revised after re-review (2026-11-17: the first lean `/design-review` returned NEEDS REVISION with 1 blocking and 12 recommended items; the second returned NEEDS REVISION with 1 blocking and 6 recommended items, see `design/gdd/reviews/fishdex-review-log.md`; the blocking item and five of the six recommended items are applied, and the neighbouring-GDD amendments stay scheduled; a re-review in a fresh session decides approval; CD-GDD-ALIGN skipped, Lean mode)
+> **Status**: Revised after re-review (2026-11-29, UX-spec amendment, user approved "Apply follow-ups" and "Approve all": the Game Feel line no longer says the screen "shows which best moved"; the result card shows NEW BEST and the screen shows no best-moved marker; 2026-11-17: the first lean `/design-review` returned NEEDS REVISION with 1 blocking and 12 recommended items; the second returned NEEDS REVISION with 1 blocking and 6 recommended items, see `design/gdd/reviews/fishdex-review-log.md`; the blocking item and five of the six recommended items are applied, and the neighbouring-GDD amendments stay scheduled; a re-review in a fresh session decides approval; CD-GDD-ALIGN skipped, Lean mode)
 > **Author**: user + agents
-> **Last Updated**: 2026-11-17
+> **Last Updated**: 2026-11-29
 > **Last Verified**: 2026-11-17
 > **Implements Pillar**: None (no pillars file; serves the brief's goal "level up and fill the Fishdex")
 
@@ -242,7 +242,7 @@ Collecting should feel like a small, certain reward that comes at once, with a l
 
 - **The first catch of any species is a discovery.** The card shows `NEW` on that catch, and the species is in the log by the time the player is back on the island; no catch ever needs a refresh or a second visit to appear.
 - **A discovery pays at once and is small.** The coins arrive in the same call as the record, so the player never waits for a reward; at 10 coins for a Minnow it is worth about two Minnows sold, and at most 90 coins in a whole game, so it is a pleasant bump and never a reason to farm. The card says so: the `NEW` line carries `+N` coins (the card's `coins_granted`); the HUD coin flash is a second cue, not the only one.
-- **A new best is told once and quietly.** One `BEST` tag per catch at most, in words; a catch that is both longer and of a higher quality shows the same single tag (the Fishdex screen shows which best moved).
+- **A new best is told once and quietly.** One `BEST` tag per catch at most, in words; a catch that is both longer and of a higher quality shows the same single tag (the result card already shows NEW BEST; the Fishdex screen shows no best-moved marker and remembers nothing between visits, decision 2026-11-29, Fishdex screen UX spec Open Question 3).
 - **The log shows what is left.** Locked `???` slots and a `discovered / total` count make progress visible from the first minute; nothing is hidden about how many species exist.
 - **Nothing is taken away.** Records and rewards are never lost or reduced, a miss records nothing, and a refused reward waits instead of vanishing.
 

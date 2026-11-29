@@ -55,7 +55,7 @@ The open request is refused in the Fishing mode (`wrong_mode`) and dropped durin
 
 ### ASCII Wireframe
 
-The Buy tab at W 300: a gear row, then an expanded lure row.
+The Buy tab at W 300: a gear row, then an expanded lure row. Item names and prices are examples, not the real roster.
 
 ```
 +------------------------------------+ y 0
@@ -76,7 +76,7 @@ The Buy tab at W 300: a gear row, then an expanded lure row.
 | +--------------------------------+ |
 | Bought 3 Spinner.                  | footer: result line
 | [ Put back ]                       | Put back (only after an equip)
-| [ Sell everything ]     ( ACT )    | Sell tab only; action button corner
+|                         ( ACT )    | action button corner (Sell everything shows here on the Sell tab only)
 +------------------------------------+ y 320
 ```
 
@@ -90,7 +90,7 @@ Internal pixels, worst case W 300 (`hit_side` 29, gap 5, row pitch 34). One opaq
 | Z2 Tab row | Sell (x 4–53), Buy (x 58–107), then scroll Up (x 112–141) and Down (x 147–176) | y 34–63, controls 29 high | The selected tab has a frame and an underline. The scroll controls exist only when the list is taller than its space. This differs from the GDD's "beside the list" (Open Questions) |
 | Z3 List | Sell rows, or Buy rows under the headings Gear, Lures and Hats | x 4–176, y 68–166 (98 high) | Rows are 29 registered at pitch 34. A heading takes 12. An expanded row is about 89 high, or about 105 with the "better piece owned" warning |
 | Z4 Footer | Result line, Put back, a stop line, Sell everything | x 4–176, y 171–265 (94) | Fixed at the worst case (decision 2026-11-29), so the list never resizes. See below |
-| Z5 Action-button corner | The HUD's Confirm button | Hit square about x 127–180, y 267–320 | The footer ends 2 px above it. Nothing is registered inside it |
+| Z5 Action-button corner | The HUD's Confirm button | Hit square about x 127–175, y 267–315 | The footer ends 2 px above it. Nothing is registered inside it |
 
 **Footer rows at W 300:** the result line is up to 2 lines of 28 glyphs (y 171–187). Put back is a full-width control (y 191–220), shown only when the last purchase put a piece on. The stop line (y 224–232, one line of 28 glyphs) reads "Purse full at {quality} {species}" and appears only when Sell everything stopped part-way. Sell everything is a full-width control on the Sell tab only (y 236–265). Hidden rows leave their space empty, so nothing moves.
 
@@ -337,10 +337,10 @@ Screenshots are retained in `production/qa/evidence/`, each at W 300 and W 1200.
 | # | Question | Owner | Needed by |
 |---|---|---|---|
 | 1 | No player journey map. Context on arrival is assumed from the GDDs | user | Before sign-off |
-| 2 | Amend the Shop GDD for this spec's decisions: Close at x 4, y 0 and a full-screen opaque panel (as in the Bag), scroll controls at the right end of the tab row, a fixed footer, the coin flash not restarting, a scrolled-out control scrolling into view, and the stop-line wording "Purse full at {quality} {species}" | game-designer | Before epics |
-| 3 | The library's Tap Then Confirm says the Shop's Sell is "reversible with Put back", but Put back only follows a purchase that put a piece on. Sales have no undo. Fix the library text and its Gaps note | ux-designer | Next library edit |
-| 4 | GDD rule 7 says the four stepper controls take "about 160 of 180" px, but 4 × 29 + 3 × 5 is 131. Correct the GDD | game-designer | Before epics |
-| 5 | The action button's hit rectangle is x 127–175, y 267–315 in the Shop GDD and x 127–180, y 267–320 in the Bag spec. Settle one figure in Input F6 | Input | Before epics |
+| 2 | RESOLVED 2026-11-29 (Shop & Fishdex Screens GDD amended with this spec's decisions: Close at y 0 and the full-screen opaque panel, scroll controls, fixed footer, coin flash, scroll into view, stop-line wording) | game-designer | Done |
+| 3 | RESOLVED 2026-11-29 (library updated; Sell has no undo. The Primary Action Strip footer figure was already fixed 2026-11-29) | ux-designer | Done |
+| 4 | RESOLVED 2026-11-29 (GDD rule 7 corrected to 131 px, from 4 × 29 + 3 × 5) | game-designer | Done |
+| 5 | RESOLVED 2026-11-29: F6 gives x 127–175, y 267–315 at W 300; the specs now agree. (Was: the action button's hit rectangle was x 127–175, y 267–315 in the Shop GDD and x 127–180, y 267–320 in the Bag spec.) | Input | Before epics |
 | 6 | The shop door card depends on Shop amendment SA10, which isn't applied (HUD Open Question 2). The prompt word "Enter" is placeholder copy | game-designer, writer | Before epics |
 | 7 | Stepper hold-repeat and the pressed look on screen buttons need the Input held-state read (SS4). Until then only taps and Max | Input, ui-programmer | Before the Vertical Slice |
 | 8 | An expanded row is about 89 px, or about 105 with the "better piece owned" warning, in a 98 px list at W 300. The warning case scrolls inside the list. Check in a phone playtest | ux-designer | Phone playtest |

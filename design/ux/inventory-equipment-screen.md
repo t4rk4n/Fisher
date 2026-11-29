@@ -94,7 +94,7 @@ Internal pixels, worst case W 300 (`hit_side` 29, gap 5, margin 4). Everything i
 | Z4 List | No lure or No hat row first where it applies, then owned items | 116 high, rows 29 tall at pitch 34 | 3 rows visible (5 at W 390, 7 at W 1200). Scrolls when the content is taller |
 | Z5 Footer | The Power line, then the effect panel | 8 plus up to 7 lines of 8 | Text only, registers nothing. The panel is always 7 lines high so the list never jumps |
 | Z6 Action strip | Equip (46 wide), scroll Up and Down (29 each), the result line | y 266–316 | Beside the action button, 3 controls. The result line is up to 2 lines of 19 glyphs |
-| Z7 Action-button corner | The HUD's Confirm button | Hit square about x 127–180, y 267–320. The drawn circle starts at y 272 | The footer ends above the circle. Controls stay out of the hit rectangle |
+| Z7 Action-button corner | The HUD's Confirm button | Hit square about x 127–175, y 267–315. The drawn circle starts at y 272 | The footer ends above the circle. Controls stay out of the hit rectangle |
 
 The bands are separated by gaps of 3 to 5 px. The footer may overlap the invisible edge of the action button's hit area by up to 3 px, as the GDD allows, but never the drawn circle.
 
@@ -321,8 +321,8 @@ Screenshots are retained in `production/qa/evidence/`, each at W 300 and W 1200.
 | # | Question | Owner | Needed by |
 |---|---|---|---|
 | 1 | No player journey map. Context on arrival is assumed from the GDDs | user | Before sign-off |
-| 2 | Amend the Bag GDD: Close is the word "Close" at x 4, y 0 (decision 2026-11-29), Up from the first row lands on the selected tile (the GDD says the Hat tile), and the highlight carries a drawn triangle as the library requires (the GDD says outline or marker) | game-designer | Before epics |
-| 3 | The effect panel is shared with the picker's detail panel and the Shop. Define a shared pattern (picker Open Question 14) | ux-designer | Next library edit |
+| 2 | RESOLVED 2026-11-29 (Bag GDD amended: Close at x 4, y 0, Up from the first row lands on the selected tile, highlight carries a drawn triangle) | game-designer | Done |
+| 3 | RESOLVED 2026-11-29 (Shared Effect Panel pattern added to the library). Was: define a shared pattern (picker Open Question 14) | ux-designer | Done |
 | 4 | After tapping a row, a press on the action button equips it by accident (GDD Open Question 9). Accepted by Tap Then Confirm. Check in a phone playtest | game-designer | Phone playtest |
 | 5 | Do raw stat numbers mean anything to players (GDD Open Questions 1 and 5)? | game-designer | Phone playtest |
 | 6 | The hat effect words are proposals, and the spawn hats' words don't say they act on pools created later or at which hours (GDD Open Question 4). Shared with the Shop | writer | Before localization |
@@ -330,7 +330,7 @@ Screenshots are retained in `production/qa/evidence/`, each at W 300 and W 1200.
 | 8 | Pixel layout and font metrics are NOT SOURCEABLE. The footer has 0 px spare against the action button at W 480 (GDD F3) | ui-programmer | Build |
 | 9 | Right-click behaviour on the Bag is not defined | Input | Before epics |
 | 10 | The GDD names no control ids or roles and no `tr()` keys, and shows a pressed look only through the HUD's rule. Define them with Input amendment L1 and the press-down state (SS4) | Input, ui-programmer | Before epics |
-| 11 | HUD Open Question 17 is answered for the Bag: its opaque full-screen panel covers the HUD status block. The Shop and Fishdex screens still need the same answer | ux-designer | Their UX specs |
+| 11 | RESOLVED 2026-11-29 (the Shop and Fishdex specs give the same answer; library Dim Layer and HUD spec updated) | ux-designer | Done |
 | 12 | The HUD's Bag button depends on Inventory amendment IE2 (HUD Open Question 3) | game-designer | Before epics |
 | 13 | Contrast figures and the pixel font's glyphs are unverified (GDD Open Questions 2 and 6) | ux-designer | Before the Polish gate |
 | 14 | Equip writes the Inventory and Close triggers an autosave. Both are persistent and flagged for the architecture team | technical-director | ADR |

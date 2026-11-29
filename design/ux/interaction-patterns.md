@@ -2,7 +2,7 @@
 
 > **Status**: In Review
 > **Author**: user + ux-designer
-> **Last Updated**: 2026-11-28
+> **Last Updated**: 2026-11-29
 > **Template**: Interaction Pattern Library
 
 ---
@@ -32,19 +32,24 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 | Dimmed Inactive State | Feedback | HUD |
 | Attention Ring | Feedback | HUD |
 | Pressed Look | Feedback | All pressable controls |
-| Highlight and Nav | Navigation | All modals |
+| Highlight and Nav | Navigation | All modals, error screens |
 | Tap Then Confirm | Input | Picker, Bag, Shop |
 | Back / Close | Navigation | All modals |
-| Primary Action Strip | Input | Picker, card, Bag, Shop, pause, error |
-| Scrolling List | Navigation / Data Display | Bag, Shop |
+| Primary Action Strip | Input | Picker, card, Bag, Shop, pause, error, notice modal |
+| Scrolling List | Navigation / Data Display | Bag, Shop, Fishdex |
 | Notice / Result Line | Feedback | Picker, Bag, Shop |
 | State Word Instead of Colour | Feedback | Shop, Bag, Fishdex |
 | Confirm Sub-State | Modal | Shop |
 | Quantity Stepper | Input | Shop |
 | Tab / Slot Selector | Navigation | Shop, Bag |
 | Reveal-and-Dismiss Card | Modal / Feedback | Result card |
-| Dim Layer | Overlay | All modals |
+| Dim Layer | Overlay | Picker, result card, notice modal |
 | Error Screen | Modal | Boot and transition errors |
+| Notice Modal | Modal | Restored-save note |
+| Destructive Button | Input | Error screen (Start over, Erase and start over) |
+| Power Bar | Data Display / Feedback | Fishing duel |
+| Progress Bar | Data Display | Fishing duel (meters gauge, time bar) |
+| Shared Effect Panel | Data Display | Bag, picker, Shop |
 
 ---
 
@@ -86,7 +91,7 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 - On a change the text draws inverted (dark on light) for the flash time (coins 0.4 s, level provisional 0.4 s). A change during a running flash does not restart or stack it. The flash advances only while drawn. The first draw sets the baseline and never flashes.
 - No count-up and no colour change. With Reduce flashing on, the text stays steadily inverted for the same duration.
 
-**States**: steady, flashing (inverted), dimmed (under an island modal), hidden.
+**States**: steady, flashing (inverted), covered (an island modal's opaque panel hides the HUD status block), hidden.
 **Accessibility**: the flash is an inversion, not a colour change. Undimmed text is at least 4.5:1 on its plate. With Reduce flashing on, the flash is steady for the same duration.
 **Implementation notes**: redraw on the change announcement, or read the value each frame. Keep the last drawn value to detect a change. The flash timer advances on `dt_used` and only while drawn.
 
@@ -129,30 +134,32 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 - An uncertain rating adds `?` after the word and a 50% checker fill on the chip.
 - The colour comes from the tier table. An unknown colour draws neutral grey and the word still shows.
 - The rating is information and never a gate: it never greys or disables a row or control.
+- **"Up to {tier}" variant (hardest tier)**: on a picker row, when the hardest fish that can bite is harder than the pool's tier, the row adds "Up to {tier}" with a 6×6 chip of the hardest tier's shape, after the normal badge. The word still carries the tier. "Max" is not used here (it belongs to the Quantity Stepper). The 6×6 chip is the weakest cue (picker Open Question 7), so the word and the detail panel's "Hardest" line back it up.
+- **Pip variant (duel)**: the duel badge adds 1 to 4 pips after the chip and word, as a further non-colour carrier of the tier. The spec does not state the pip-to-tier mapping. The word may reach 10 glyphs ("Super hard"), so in a long translation the pips drop first. A missing rating omits the badge and pips.
 
-**States**: four tiers, uncertain, no rating (chip omitted), unknown colour (grey).
+**States**: four tiers, uncertain, no rating (chip omitted), unknown colour (grey), "Up to {tier}" (6×6 chip), with pips (duel).
 **Accessibility**: tier colours have close luminance for some players (simulation not yet run), so the word and shape always carry the tier.
 **Implementation notes**: map the colour name to the palette through a lookup, fall back to neutral grey, and pass every string through `tr()`.
 
 **When to Use**: wherever a difficulty tier shows.
 **When NOT to Use**: quality (use stars and a word).
 
-**Reference**: `design/ux/hud.md` E8.
+**Reference**: `design/ux/hud.md` E8; `design/ux/lure-picker.md` C3 and Open Question 14; `design/ux/fishing-duel-hud.md` C5.
 
 ### Dimmed Inactive State
 
 **Category**: Feedback
-**Used In**: HUD action button Idle, status readouts under island modals
+**Used In**: HUD action button Idle (status readouts are no longer dimmed under island modals, because the modal's panel covers them, see Dim Layer)
 
 **Description**: A thing exists but can't act right now.
 
 **Specification**:
 - The whole element draws at `DIM_ALPHA` (0.45, safe range 0.3–0.7) with no added colour.
-- Dimmed readouts are not touchable. Dimmed text is exempt from 4.5:1.
+- A dimmed element is not touchable. Dimmed text is exempt from 4.5:1.
 - The Idle glyph must stay recognisable (to check on a phone).
 
 **States**: dimmed, active.
-**Accessibility**: dimmed text is below 4.5:1 by design because it is inactive. The state is also carried by the element's role (Idle button, untouchable readout), not by dimming alone.
+**Accessibility**: dimmed text is below 4.5:1 by design because it is inactive. The state is also carried by the element's role (the Idle button), not by dimming alone.
 **Implementation notes**: one alpha value from the data file, applied to the whole element.
 
 **When to Use**: an inactive but present element.
@@ -204,7 +211,7 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 ### Highlight and Nav (Keyboard Cursor)
 
 **Category**: Navigation
-**Used In**: pause menu, lure picker, Bag, Shop, Fishdex
+**Used In**: pause menu, lure picker, Bag, Shop, Fishdex, error screens
 
 **Description**: One highlighted entry that keyboard players move with up and down and apply with `interact`. The screen owns it, not Input.
 
@@ -213,8 +220,10 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 - `interact` applies the highlighted entry.
 - Non-colour cue: a heavier outline (at least 1 px) plus a drawn arrow marker beside the entry, checked in greyscale.
 - Order is the screen's own: Back or Close first where the screen has one, then tabs or slot tiles, then rows, then controls. Scroll controls are never in the order. Exception: the lure picker's GDD puts only its rows in the nav order, so Back and CAST are reached by touch, Esc or `interact` (confirmed in the picker's UX spec). The Bag adds one more: Up from the first row lands on the selected slot tile instead of the last tile.
-- Start position is defined per screen (pause: Resume; picker: the default lure, else No lure; Bag: the worn row; Shop: the first row; Fishdex: Close; Shop confirm: Cancel).
-- Nav always brings the highlighted row into view (see Scrolling List).
+- Start position is defined per screen (pause: Resume; picker: the default lure, else No lure; Bag: the worn row; Shop: the first row; Fishdex: Close; Shop confirm: Cancel; error screens: Retry, and Cancel in their confirm).
+- Nav always brings the highlighted row into view (see Scrolling List). The Fishdex is the exception (next bullet).
+- **Fishdex keyboard variant** (fishdex-screen.md, Open Question 14): the highlight stays on Close for the whole visit, because Close is the only control the keyboard needs. `nav` up and down scroll the list by one slot when it scrolls, and do nothing when everything fits. The slots are not controls, so no row can be highlighted and there is no row to bring into view. The scroll controls are still never in the nav order, and `interact` (or the action button) presses Close.
+- **Error screens**: `nav` is live in the Error context (Input amendment, decision 2026-11-29) and moves the highlight between the screen's buttons with no wrap. See Error Screen.
 - Touch needs no persistent highlight.
 
 **States**: highlighted, not highlighted, inert (highlightable but makes no call).
@@ -237,7 +246,7 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 - A tap on a row highlights it. A tap on an already highlighted row does nothing and does not clear the notice line.
 - Confirm is the screen's primary action control, `interact` on the highlighted row, or the action button (it is the Confirm button in a modal). A mouse never produces `interact`, so the on-screen control must exist.
 - Registered controls fire on release inside the rectangle where the press began. Releasing outside cancels. A touch outside every live rectangle in a modal does nothing.
-- Immediate-action exceptions: pause-menu entries (Resume is the default so a stray confirm never forfeits a fish), the Shop's Sell control (reversible with Put back), and the error screen's Retry.
+- Immediate-action exceptions: pause-menu entries (Resume is the default so a stray confirm never forfeits a fish), the Shop's Sell control (a sale has no undo; Put back only follows a purchase that put a piece on), and the error screen's Retry.
 - No confirm dialog for routine actions. The Shop's confirm sub-state covers large spends only.
 
 **States**: unselected, highlighted or previewed, applied, refused (shown in the notice line).
@@ -257,7 +266,7 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 **Description**: One predictable control to leave a screen.
 
 **Specification**:
-- Top-left at x 4, y 4 on every screen listed above, as a registered control with signal `back`. The Bag is the one exception: its header has no top inset, so Close sits at x 4, y 0 (decision 2026-11-29). The hit square is the same as other buttons (at least 48 CSS px).
+- Top-left at x 4 on every screen listed above, as a registered control with signal `back`. The lure picker's Back sits at y 4 (x 4–44, y 4–33). The Bag, Shop and Fishdex are the recorded exception: their headers have no top inset, so Close sits at x 4, y 0 (x 4–44, 29 high at W 300), confirmed in each screen's spec (decision 2026-11-29). The hit square is the same as other buttons (at least 48 CSS px).
 - Labelled **Back** when it cancels a flow (the lure picker: the duel calls `leave_fishing(cancelled)` and nothing is spent) and **Close** when it dismisses a screen (Bag, Shop, Fishdex).
 - Keyboard: `back` (Esc) closes the top modal. A screen's own menu key (I, F, P) also closes it, and other menu keys are ignored. In an error screen `back` does nothing.
 - Closing keeps nothing: no remembered tab, scroll position, slot or quantity. A previewed but unequipped item is dropped. Closing during the Shop's confirm closes the whole screen and buys nothing.
@@ -266,23 +275,23 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 
 **States**: enabled, pressed. Absent on the pause menu, result card and error screens.
 **Accessibility**: 48 CSS px hit square, a word label (Back or Close), and Esc as the key equivalent.
-**Implementation notes**: registered by the screen owner with signal `back`. Nothing is kept on close. The Bag, Shop and Fishdex GDDs say only "in the header", so the top-left position is this library's decision (Open Questions).
+**Implementation notes**: registered by the screen owner with signal `back`. Nothing is kept on close. The Bag, Shop and Fishdex GDDs say only "in the header", so the top-left position is this library's decision, confirmed in the Bag, Shop, Fishdex and picker UX specs.
 
 **When to Use**: a modal screen the player can leave.
 **When NOT to Use**: island buttons (use Top-Strip Icon Button).
 
-**Reference**: Scene Flow rule 8; Lure Picker F1; decision 2026-11-28 (top-left everywhere).
+**Reference**: Scene Flow rule 8; Lure Picker F1; decision 2026-11-28 (top-left everywhere); decision 2026-11-29 (y 0 on the Bag, Shop and Fishdex).
 
 ### Primary Action Strip
 
 **Category**: Input
-**Used In**: lure picker (CAST), result card (OK), Bag (Equip), pause and error screens (Resume, Retry), Shop (stacked)
+**Used In**: lure picker (CAST), result card (OK), Notice Modal (OK), Bag (Equip), pause and error screens (Resume, Retry), Shop (stacked)
 
 **Description**: The screen's main control, placed where the right thumb already rests.
 
 **Specification**:
 - **Beside variant** (up to 3 controls): a strip in the bottom row, left of the action button, 4 px from the edge. Control height is `max(24, hit side)` (24–29 internal px). CAST and OK are 116 px wide, Equip 46 px. A label may use two lines (CAST over "uses 1 Worm").
-- **Stacked variant** (more than 3 controls): full-width rows above the action button's rectangle (the Shop's footer starts at y 267 at W 300).
+- **Stacked variant** (more than 3 controls): full-width rows above the action button's rectangle (the Shop's footer ends at y 265 at W 300, 2 px above the rectangle, which starts at y 267).
 - The action button's hit square stays clear of every registered rectangle on both variants. The strip control duplicates the action button for mouse players.
 - At least 8 CSS px between controls.
 
@@ -298,7 +307,7 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 ### Scrolling List
 
 **Category**: Navigation / Data Display
-**Used In**: Bag candidate list, Shop Sell and Buy lists (Fishdex never scrolls today; the picker has at most 4 rows)
+**Used In**: Bag candidate list, Shop Sell and Buy lists, Fishdex species list (the Fishdex scrolls only when its species outgrow the list, never with the 3 MVP species; the picker has at most 4 rows)
 
 **Description**: A list taller than its space, scrolled by two on-screen controls and by keyboard nav.
 
@@ -308,6 +317,7 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 - Not registered while the Shop's confirm is open. No hold-to-repeat and no touch drag.
 - A partly visible row is registered clipped to the list rectangle. A fully hidden row is not registered.
 - Row pitch is at least the hit side plus a gap, and the row's registered rectangle is the pitch minus the gap. At W 300 the Bag's list shows 3 rows, so scrolling is normal on narrow phones.
+- **Fishdex keyboard variant**: the Fishdex's slots are not controls, so nothing is highlighted or registered per row. `nav` up and down scroll the list by one slot (see Highlight and Nav). The Up and Down controls sit at the bottom left (x 4–33 and x 38–67, y 287–316 at W 300) and exist only when the species outgrow the list.
 
 **States**: at the top (Up drawn, not pressable), in the middle, at the bottom (Down drawn, not pressable), not scrolling.
 **Accessibility**: no drag is required. The page buttons carry an arrow and a word. The highlighted row is always visible.
@@ -316,7 +326,7 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 **When to Use**: more rows than fit.
 **When NOT to Use**: four rows or fewer (the picker).
 
-**Reference**: Inventory & Equipment Screen rules 6, 8, 11 and F4; Shop & Fishdex Screens rule 12.
+**Reference**: Inventory & Equipment Screen rules 6, 8, 11 and F4; Shop & Fishdex Screens rule 12; `design/ux/fishdex-screen.md` (Interaction Map, Open Questions 4 and 14).
 
 ### Notice / Result Line
 
@@ -438,7 +448,12 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 - Lines appear in hard steps over 0.5 s with no fade or tween. With Reduce flashing on, everything appears at once (decision 2026-11-28).
 - It can be dismissed at any time, including during the reveal, by `interact`, `back`, the action button or the OK control. It reports dismissed once. A held press can't carry over, because input is cleared on a context change.
 - No timer: it stays until dismissed. A lost fish shows a banner and words with no scolding. Giving up shows no card.
-- Contents: banner, species name, quality stars and name, length, rating chip with its word, `+N XP`, `LEVEL UP! Lv N` when earned, a storage note when the fish wasn't stored, and OK.
+- Contents, in reveal order: banner, species name, quality stars and name, length, rating chip with its word, an optional tags line, `+N XP`, `LEVEL UP! Lv N` when earned, a storage note when the fish wasn't stored, and OK. A lost fish shows only the banner, species, quality, length and rating.
+- **Tags line (new element, provisional)**: one line, only when a new species or a new best applies: "NEW SPECIES! +N coins" (the coins only when coins were granted), "NEW BEST LENGTH", "NEW BEST QUALITY" or "NEW BEST LENGTH+QUALITY". A new species wins over bests. The longest line is 23 glyphs. It needs card GDD amendment F2.
+- **Level-up line**: one line, `LEVEL UP! Lv {final level}`, even if several levels were crossed. At the level cap there is no line unless the catch crosses the last threshold.
+- **Plate heights** at W 300: 167 for a lost fish or a catch with nothing extra, 181 with XP, 195 with XP and a level-up, 207 with a storage note, 221 with a note and a level-up. The plate grows by 14 px when the tags line shows (up to 235).
+- **Reveal items**: 5, plus one each for the tags line, XP, the level-up line and the storage note, so up to 9. The step is `0.5 / (N − 1)` seconds.
+- The storage note ("The cooler cannot carry it" or "Not stored") is an instance of Notice / Result Line. It has no timer.
 
 **States**: revealing (hard steps), complete, dismissed. With Reduce flashing on it is complete at once.
 **Accessibility**: dismissible at any time and no timer, so it never needs to be read at a fixed speed.
@@ -447,48 +462,168 @@ This library holds the interaction patterns shared by Fisher's screens: the isla
 **When to Use**: a one-off outcome the player should see.
 **When NOT to Use**: routine feedback (use the Notice / Result Line).
 
-**Reference**: Lure Picker & Catch Result rules 13 and 14.
+**Reference**: Lure Picker & Catch Result rules 13 and 14; `design/ux/catch-result-card.md` (Layout Zones, Open Questions 2 and 13).
 
 ### Dim Layer
 
 **Category**: Overlay
-**Used In**: every modal screen
+**Used In**: lure picker, catch result card, notice modal (the Bag, Shop and Fishdex do not use it)
 
 **Description**: Dims the world behind a modal so the screen reads as the focus.
 
 **Specification**:
-- The world behind a modal is covered by a full-screen ink rectangle at `DIM_ALPHA` (0.45), below the screen's plates. Content sits on opaque plates, so contrast holds over any backdrop.
-- The layer intercepts no touch, and it is exempt from the action-button clearance rule. Under island modals the HUD readouts stay at `DIM_ALPHA` and untouchable.
+- The backdrop behind the picker and the result card is covered by a full-screen ink rectangle at `DIM_ALPHA` (0.45), below the screen's plates. The picker dims the still water backdrop. The card dims the backdrop and the duel's readouts are hidden behind it. No HUD readout is present in either, because the HUD status block is already hidden in the fishing scene. Content sits on opaque plates, so contrast holds over any backdrop.
+- The notice modal dims the island (see Notice Modal).
+- The Bag, Shop and Fishdex are island modals with an opaque full-screen panel that covers the HUD status block, so no readout shows through or is dimmed there (HUD Open Question 17, answered in all three specs). They need no Dim Layer.
+- The layer intercepts no touch, and it is exempt from the action-button clearance rule.
 
 **States**: on (a modal is open), off.
 **Accessibility**: opaque plates keep the 4.5:1 contrast over any backdrop.
 **Implementation notes**: one full-screen rectangle below the screen's plates, which intercepts no touch.
 
-**When to Use**: every modal.
-**When NOT to Use**: the island HUD.
+**When to Use**: a modal that sits over a backdrop it doesn't cover (the picker, the card, the notice modal).
+**When NOT to Use**: the island HUD, or a modal that is an opaque full-screen panel (Bag, Shop, Fishdex).
 
-**Reference**: Lure Picker rules 15 and 16; Shop & Fishdex Screens Visual/Audio. The Bag's dim is not yet specified (Open Questions).
+**Reference**: Lure Picker rules 15 and 16; `design/ux/lure-picker.md` C8; `design/ux/catch-result-card.md` Z1; `design/ux/inventory-equipment-screen.md`, `shop.md` and `fishdex-screen.md` (full-screen panel).
 
 ### Error Screen
 
 **Category**: Modal
 **Used In**: BootError, TransitionError, the Save & Load failure screens
 
-**Description**: A developer-facing stop screen with one way forward.
+**Description**: A stop screen that tells the player in plain words what happened and what to do, with a details block for whoever fixes it, and one safe way forward.
 
 **Specification**:
-- One Retry control (role confirm). `interact` and a tap both apply it. `back`, `menu` and `nav` do nothing. The action button shows as Confirm and the rest of the HUD is hidden.
-- The message names the failed check and its subject (developer-facing). Save & Load adds a Start over control with an in-screen confirm, in its own spec.
-- No timeout.
+- One opaque panel fills the game area. It is not a modal, so it has no Dim Layer. The HUD is hidden and only the action button shows.
+- A title, then a plain message of fixed sentences (up to 6 lines of 28 glyphs) that says what happened, what Retry does and, where it applies, what Start over would erase. Then a details block: the label "Details" and up to 11 lines of developer text (the failed check, table, row, field, code or target). A longer list ends with "… and N more", and the full list goes to the browser console.
+- Retry is always available and repeatable. It reloads every boot table and the save, so progress not yet saved is lost. It is the Primary Action Strip (beside variant).
+- A damaged save adds Start over (the Destructive Button) above Retry. Start over opens an in-screen confirm that replaces the message and details: "Erase your save and start a new game? This can't be undone." with Erase and start over and Cancel, full width and low on the screen. Nothing is erased until Erase and start over is pressed.
+- `nav` is live in the Error context (Input amendment, decision 2026-11-29). Up and down move the highlight one button, with no wrap. It starts on Retry, and on Cancel in the confirm. `interact` presses the highlighted button. `back`, `menu` and Esc do nothing.
+- The action button never follows the highlight. On the main screen it always presses Retry. In the confirm it always presses Cancel. It can never open the confirm or press Erase, even after a keyboard player moved the highlight.
+- A touch outside every button does nothing. No timeout.
 
-**States**: shown, Retry pressed. No timeout.
-**Accessibility**: one control, a word label, 48 CSS px, operable by tap and by `interact`.
-**Implementation notes**: Retry has role confirm. Only `interact` and `pick` are live in the Error context.
+**States**: shown, confirming, a button pressed. No timeout.
+**Accessibility**: every button has a word label and a 48 CSS px hit square, and is operable by tap, click and `interact`. The highlight is a heavier outline plus a drawn triangle. Nothing on the screen relies on colour. Nothing moves or flashes.
+**Implementation notes**: Retry has id `retry` and role `confirm`. Roles for Start over, Erase and Cancel are not defined yet (Open Question 8). Erase fires only from a tap or click released inside its own button, or `interact` while the highlight is on it.
 
 **When to Use**: a failure the game can't continue from without a retry.
-**When NOT to Use**: recoverable refusals (use the Notice / Result Line).
+**When NOT to Use**: recoverable refusals (use the Notice / Result Line). The one-time restored-save note is not an error (use the Notice Modal).
 
-**Reference**: Scene Flow rule 13; Save & Load UI Requirements.
+**Reference**: Scene Flow rule 13; Save & Load UI Requirements; `design/ux/boot-error.md` (Layout Zones, Interaction Map, States & Variants).
+
+### Notice Modal
+
+**Category**: Modal
+**Used In**: the restored-save note ("We restored your previous save.")
+
+**Description**: A one-time modal on the first island frame that tells the player something once, with no decision to make.
+
+**Specification**:
+- Opens on the first island frame, over the dimmed island (see Dim Layer). Scene Flow opens it (modal kind `other`) and the owning system supplies the flag.
+- One plate at x 8–172, vertically centred on y 160, with one to three lines of 26 glyphs: y 146–174 for two lines (28 px high) and y 142–178 for three (36 px high, which the 40% expansion of the English text may need).
+- OK sits in the Primary Action Strip (beside variant, x 4–120, y 287–316, the same rectangle as the picker's CAST).
+- Closed by a tap or click on OK, E, Enter or Esc. No timer, so it never dismisses itself.
+
+**States**: open, closed. A pressed OK uses the Pressed Look.
+**Accessibility**: plain words, no timer, and a keyboard path (E, Enter or Esc). OK is a word label with a 48 CSS px hit square.
+**Implementation notes**: modals do not stack, so it opens only when nothing else is open. The wording is example text and the writer's call.
+
+**When to Use**: a one-time notice the player should read once.
+**When NOT to Use**: a refusal or outcome of the player's last action (use the Notice / Result Line), a failure (use the Error Screen), or anything that needs a decision.
+
+**Reference**: `design/ux/boot-error.md` Layout Zones and C11; Open Question 4 there (Scene Flow and Save & Load amendments).
+
+### Destructive Button
+
+**Category**: Input (a button variant)
+**Used In**: the error screen's "Start over" and, in its confirm, "Erase and start over"
+
+**Description**: A control that starts an action the player can't undo, marked so it is never pressed by accident.
+
+**Specification**:
+- Distinguished by its words and its position, never by colour alone. The label says what happens ("Start over", "Erase and start over").
+- It sits second to the safe choice. On the main screen Start over is above Retry (x 4–120, y 253–282, with Retry at y 287–316 beside the action button). In the confirm, Erase and start over is above Cancel, both full width (y 198–227 and y 232–261), low on the screen and apart from the prompt, so the destructive choice is a deliberate reach.
+- Two steps: the first control only opens a confirm, and the highlight in the confirm starts on the safe choice (Cancel).
+- The action button never presses it, and it fires only from a tap or click released inside its own rectangle, or `interact` while it is highlighted.
+- Otherwise it is a normal row control: 48 CSS px hit square, a Pressed Look, a Highlight and Nav entry.
+
+**States**: enabled, pressed, highlighted. Absent when it doesn't apply (Start over shows for a damaged save only).
+**Accessibility**: the words and the position carry the risk, with a two-step confirm. The audit pairs Start over against Retry, and Erase against Cancel.
+**Implementation notes**: a variant of the Primary Action Strip control (beside variant, 116 × 29) and of the Confirm Sub-State's buttons. It carries no special colour requirement.
+
+**When to Use**: an irreversible or data-erasing action.
+**When NOT to Use**: a routine or reversible action (use Tap Then Confirm). The pause menu's Give up is a candidate, but that is Scene Flow's call (Gaps).
+
+**Reference**: `design/ux/boot-error.md` (C6, C8, Colour-only audit).
+
+### Power Bar
+
+**Category**: Data Display / Feedback
+**Used In**: Fishing duel HUD
+
+**Description**: A tall bar with a hollow marker the player raises by holding, and a solid fish bar the marker tries to cover.
+
+**Specification**:
+- A 24 px bar (one bar length is 240 px) at x 2–42, y 40–284, far from the right thumb and from the action button. A bracket marker (32 px wide) and a solid fish bar with a fish glyph sit on it.
+- Over the fish bar the marker fills solid (reeling). Off it the marker is hollow (slipping or steady). While held, chevrons show inside the marker.
+- The marker and fish bar move 1:1 with their positions, rounded to whole pixels, with no tween and no trail.
+- It is not a control. The hold works anywhere outside the HUD buttons.
+- It holds still when the duel isn't running, and is hidden when the result card opens.
+- **Hold hint cue**: before the first press of a fight, the text "HOLD TO REEL" (12 glyphs, one line) shows in the water view and pulses at 1 Hz. It is removed for the rest of the fight at the first press. It stays when the keyboard is the last device and the action button hides. With Reduce flashing on it is solid.
+
+**States**: marker solid (reeling), marker hollow (slipping or steady), held (chevrons), frozen, hidden. Hold hint: pulsing, solid (Reduce flashing), removed.
+**Accessibility**: solid or hollow marker, taut or sagging line, chevron direction and the status word carry the state, never colour. The marker frame and fish bar are at least 3:1 against the bar panel. The hint pulse is under 3 per second (recalled, unverified).
+**Implementation notes**: a read-only view of the duel session, with its animation clock on duel time. Round positions to whole pixels. The spec files the hold hint as its own new cue (C11) and does not tie it to the Attention Ring, so it is recorded here as a note, not a separate pattern.
+
+**When to Use**: a hold-to-fill mechanic with a target zone.
+**When NOT to Use**: a value the player only reads (use the Progress Bar).
+
+**Reference**: `design/ux/fishing-duel-hud.md` Z3, C1, C11 and Open Question 2.
+
+### Progress Bar
+
+**Category**: Data Display
+**Used In**: Fishing duel meters gauge and time bar
+
+**Description**: A bar that fills or drains with a value, always with a number or word beside it so colour never carries it.
+
+**Specification**:
+- **Meters gauge**: the number in metres (12 px digits, for example `12.4 m`) and a bar that is full at the start meters and drains to 0. Chevrons march 2 px every 0.5 s toward the rod while reeling and away while the gauge refills. A refill adds a "+" by the number. Under 20% of the start value the last segment gets a 1 px highlight, with no flashing.
+- **Time bar**: a 4 px bar at x 0–180, y 33–37 draining left to right, with `M:SS` digits above. At 10 s or less the digits are amber with a 1 px underline and the bar's last 10 s are hatched. At 5 s or less a 2 px box surrounds the digits and they invert for one frame once a second.
+- The number is the non-colour carrier. The bar is a second carrier.
+- Not a control, and not registered.
+
+**States**: full, in between, low, empty. Chevrons marching toward, marching away, or static (Reduce flashing).
+**Accessibility**: a number beside every bar, the hatch and box on the time bar, and the "+" and chevron direction on the gauge. With Reduce flashing on, the chevrons are static and the timer inversion is steady from 5 s.
+**Implementation notes**: read-only, driven by the duel snapshot. The HUD's XP bar (`design/ux/hud.md` E2, with `MAX` at the cap) is a sibling that does not name this pattern yet.
+
+**When to Use**: a continuous value the player watches.
+**When NOT to Use**: a value that changes in single steps (use the Status Readout with Change Flash).
+
+**Reference**: `design/ux/fishing-duel-hud.md` C2, C4 and Open Question 2.
+
+### Shared Effect Panel
+
+**Category**: Data Display
+**Used In**: Bag footer, lure picker detail panel, Shop expanded Buy row
+
+**Description**: Plain text that says what an item does, as the text alternative to any chip or icon.
+
+**Specification**:
+- Plain text only: no chips, no controls, nothing registered. It never changes size on its own, so the list above it never jumps.
+- **Bag**: a footer of 7 lines, always 7 high. Gear shows seven stats with signed changes. A lure shows name, blurb, effects and "x{count} left". A hat shows name, blurb, effect words and where it works.
+- **Picker**: a fixed detail panel (x 4–176, y 176–256) with 9 text slots: name and `xN`, a 2-line blurb, effect lines, `Pool`, `No lure`, `Hardest` and "A harder fish can bite".
+- **Shop**: the expanded Buy row shows the same content in the row: gear shows the tier, three slot stats and the cost. A lure shows the blurb and its non-zero effects on one line. A hat shows the blurb, its effect words and a "where it works" line.
+- The effect words and blurbs are shared across the three screens, so one wording serves all of them.
+
+**States**: gear, lure, hat (and the picker's lure or No lure). Empty slots stay empty.
+**Accessibility**: it is the text alternative to rating chips and icons, so nothing is carried by colour or shape alone. Text sits on an opaque plate at the 4.5:1 target.
+**Implementation notes**: one text-building routine per item kind, with `tr()` keys. The hat effect words are proposals, owned by a writer. More hats or lures than the 7-line hat panel allows is open (Bag Open Question 7).
+
+**When to Use**: describing the effect of an item the player may equip, cast with or buy.
+**When NOT to Use**: a one-line outcome (use the Notice / Result Line).
+
+**Reference**: `design/ux/inventory-equipment-screen.md` C9 and Open Question 3; `design/ux/shop.md` Open Question 11; `design/ux/lure-picker.md` C5 and Open Question 14.
 
 ---
 
@@ -503,8 +638,13 @@ The UI uses hard steps only: no fades, slides or tweens, and no anti-aliasing on
 | Attention ring | Action button Ready | 1.2 s period, on for 0.6 s | Solid |
 | Expiring pulse | Prompt card time | 2 Hz (0.25 s halves), last 10 s | Steady inverted |
 | Card reveal | Result card | 0.5 s in hard steps | All at once |
+| Chevrons | Duel marker and meters gauge | 2 px steps every 0.5 s | Static |
+| Ripples | Duel water view | 2 or 3 rings moving under 1 Hz | Static |
+| Hold hint | Duel water view | Pulses at 1 Hz before the first press | Solid |
 | Pressed look | All buttons | From press to release | Unchanged (not a flash) |
 | Scene wipe | Scene Flow | 0.20 / 0.05 / 0.25 s | Unchanged; owned by Scene Flow, checked by the flash audit |
+
+Reduce flashing also covers the duel's chevrons, ripples and hold hint, and it shows the result card at once.
 
 ---
 
@@ -522,9 +662,9 @@ No audio is in scope (game brief). No pattern specifies a sound. Add rows here w
 
 **Patterns needed but not yet defined**
 - A settings toggle, for the Reduce flashing setting. No settings home exists.
-- A progress bar. The HUD's XP bar and the duel's power and fish bars need one (fill, track, `MAX` and full states, a non-colour carrier such as a number). The duel HUD spec will define it.
+- The HUD's XP bar (E2) does not yet name the Progress Bar pattern, and has a `MAX` state the pattern doesn't define.
 - A grid. Not used today (the Bag's slot tiles are a one-row selector and the Fishdex is a vertical list). Define one if a later screen needs it.
-- Button variants. Every button today is the Primary Action Strip, a Top-Strip Icon Button or a row control. A destructive variant is needed for the pause menu's Give up, which forfeits a fish and has no confirm today (Scene Flow's call).
+- The Destructive Button is defined (error screen). Whether the pause menu's Give up uses it, which forfeits a fish and has no confirm today, is Scene Flow's call.
 - A drag or swipe scroll, if scroll buttons prove too slow on a phone (none planned).
 
 **Patterns intentionally absent**: toast, tooltip, slider, dropdown, text input, hover states. The game has none and the HUD forbids toasts and tooltips.
@@ -534,8 +674,8 @@ No audio is in scope (game brief). No pattern specifies a sound. Add rows here w
 - Line width limits differ (picker 28 glyphs with `…` cut, Shop 30 glyphs with auto-wrap, Bag a mix).
 - Row minimum heights differ (picker 24, Bag 20, Shop hit side plus a gap).
 - Roles for registered controls (item, confirm, close) are defined only by Scene Flow.
-- The Bag has no undo. The Shop has Put back.
-- Unspecified: the pause menu's non-colour highlight cue, the Fishdex's nav order, and the Bag's dim layer.
+- The Bag has no undo. The Shop has Put back, but only after a purchase that put a piece on. Shop sales have no undo.
+- Unspecified: the pause menu's non-colour highlight cue. (The Fishdex's nav order and the Bag's dim layer are now specified: see Highlight and Nav and Dim Layer.)
 
 ---
 
@@ -545,11 +685,11 @@ No audio is in scope (game brief). No pattern specifies a sound. Add rows here w
 |---|---|---|---|
 | 1 | Modals do not stack in Scene Flow (rule 1), but Input rules 2 and 9 describe a second modal opening over the first. Reconcile | lead-programmer | Before the Input registry is built |
 | 2 | The picker's hardest-tier chip becomes "Up to {tier}" (decision 2026-11-28). Apply to the Lure Picker GDD | game-designer | Before epics |
-| 3 | Reduce flashing now also shows the result card at once. Update the HUD spec and `accessibility-requirements.md` to say so | ux-designer | Next edit |
+| 3 | RESOLVED 2026-11-29: the library now says Reduce flashing shows the result card at once and also covers the duel's chevrons, ripples and hold hint (Animation Standards, Reveal-and-Dismiss Card). The HUD spec and `accessibility-requirements.md` are separate files and not edited here (fishing-duel-hud.md Open Question 8) | ux-designer | Done |
 | 4 | Where does the Reduce flashing toggle live (a settings pattern)? Same as HUD Open Question 5 | producer | Before epics |
 | 5 | Unify line width limits and the overflow rule (28 against 30 glyphs, `…` cut against auto-wrap) | ui-programmer | Screen UX specs |
 | 6 | Unify row minimum heights (24, 20, hit side plus a gap) | ui-programmer | Screen UX specs |
 | 7 | Does the press-down state (amendment SS4) land before the screens are built? Pressed look on screen buttons and stepper repeat depend on it | ui-programmer | Before the Vertical Slice |
 | 8 | Define roles for the picker, Bag, Shop and Fishdex controls | game-designer | Input registry build |
-| 9 | Back / Close sits at x 4, y 4, on top of the HUD status block, which island modals dim but do not hide (HUD Open Question 17). Do the modal plates cover the readouts, or does the control move? | ux-designer | Before the first modal UX spec |
-| 10 | The Bag, Shop and Fishdex GDDs place Close only "in the header". The top-left position for all modals is this library's decision (2026-11-28). Confirm it in each screen's UX spec | ux-designer | Before each screen's UX spec |
+| 9 | RESOLVED 2026-11-29: the Bag, Shop and Fishdex are opaque full-screen panels that cover the HUD status block, and their Close sits at x 4, y 0 (inventory-equipment-screen, shop and fishdex-screen specs). The picker and card dim only the fishing backdrop, with no HUD readout present | ux-designer | Done |
+| 10 | RESOLVED 2026-11-29: the top-left position is confirmed in the inventory-equipment-screen, shop, fishdex-screen and lure-picker specs (Close at x 4, y 0 on the first three, Back at x 4, y 4 on the picker) | ux-designer | Done |

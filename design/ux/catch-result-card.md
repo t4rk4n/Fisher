@@ -313,15 +313,15 @@ Screenshots are retained in `production/qa/evidence/`, each at W 300 and W 1200.
 | # | Question | Owner | Needed by |
 |---|---|---|---|
 | 1 | No player journey map. Context on arrival is assumed from the GDDs | user | Before sign-off |
-| 2 | The tags line (wording "NEW SPECIES! +N coins", "NEW BEST LENGTH", "NEW BEST QUALITY", "NEW BEST LENGTH+QUALITY"), the +14 px plate heights and up to 9 reveal items need card GDD amendment F2 and the Fishdex record fields | game-designer | Before epics |
-| 3 | The duel now hides its readouts on the outcome tick (decision 2026-11-29). Change the Outcome row of the duel spec and its GDD note | ux-designer | Next duel spec edit |
-| 4 | The Angler XP GDD says `+N XP` appears on the card's first reveal step, but the card shows it as item 6. Correct the Angler XP wording | game-designer | Before epics |
+| 2 | RESOLVED 2026-11-29 (card GDD amendment F2 applied: tags line, +14 px plate heights, up to 9 reveal items). The Fishdex record fields already exist in the Fishdex GDD (Core Rule 10, F2) | game-designer | Done |
+| 3 | RESOLVED 2026-11-29 (Fishing Duel GDD amendment A15 applied: the duel hides its readouts on the outcome tick) | ux-designer | Done |
+| 4 | RESOLVED 2026-11-29 (Angler XP GDD amendment X10 applied: `+N XP` is item 6 of the reveal) | game-designer | Done |
 | 5 | A quick new press right after the outcome can dismiss the card before it is read, because it can be dismissed at any time. Playtest, then decide on a guard (card GDD Open Question 5) | game-designer | Phone playtest |
-| 6 | The card GDD says "reduced motion", the library and accessibility file say "Reduce flashing". Unify the wording | ux-designer | Next edits |
+| 6 | RESOLVED 2026-11-29 (wording unified with the Lure Picker & Catch Result GDD amendments and the updated library and accessibility file). Was: "reduced motion" vs "Reduce flashing" | ux-designer | Done |
 | 7 | The card shows the fish's own rating, which can be a tier above the picker's for the same fish (card GDD Open Question 14). Add explanatory text? | game-designer | Phone playtest |
 | 8 | Right-click behaviour on the card is not defined | Input | Before epics |
 | 9 | The OK control's id, role and `tr()` key are not specified | Input, ui-programmer | Before epics |
 | 10 | The fish glyph is generic. Per-species glyphs are not specified | art-director | `/asset-spec` |
 | 11 | Contrast figures and the pixel font's glyphs are unverified (card GDD Open Questions 12 and 13) | ux-designer | Before the Polish gate |
 | 12 | The result's persistent effects (`add_fish`, `award`, the Fishdex record) happen in the duel before the card opens. Flagged for the architecture team | technical-director | ADR |
-| 13 | Update the library: the Reveal-and-Dismiss Card pattern doesn't list the tags line, the level-up line or the plate heights (+14 px with tags), and the storage note should be named as an instance of Notice / Result Line. The tags line is a new element | ux-designer | Next library edit |
+| 13 | RESOLVED 2026-11-29 (library Reveal card now has the tags line). Was: pattern lacked tags line, level-up line and plate heights | ux-designer | Done |

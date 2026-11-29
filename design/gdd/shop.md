@@ -1,8 +1,8 @@
 # Shop
 
-> **Status**: In Review (2026-11-19; `/design-review` (lean) passes 1, 2 and 3 gave NEEDS REVISION with 2, 1 and 1 blocking items, all fixed (pass 3: the door inputs); a re-review in a fresh session decides approval; CD-GDD-ALIGN skipped, Lean mode; the neighbouring-GDD amendments SA1 to SA13 are listed in Dependencies and only SA1, SA5 and SA11 are applied)
+> **Status**: In Review (2026-11-29, UX-spec amendment, user approved "Apply follow-ups" and "Approve all": a coin flash in progress is not restarted (Visual/Audio Requirements); the screen items of the Shop UX spec (Close at x 4, y 0, scroll controls, fixed footer, stop-line wording, stepper width) are not in this GDD and were applied to `shop-fishdex-screens.md`; 2026-11-19; `/design-review` (lean) passes 1, 2 and 3 gave NEEDS REVISION with 2, 1 and 1 blocking items, all fixed (pass 3: the door inputs); a re-review in a fresh session decides approval; CD-GDD-ALIGN skipped, Lean mode; the neighbouring-GDD amendments SA1 to SA13 are listed in Dependencies and only SA1, SA5 and SA11 are applied)
 > **Author**: user + agents
-> **Last Updated**: 2026-11-19
+> **Last Updated**: 2026-11-29
 > **Last Verified**: 2026-11-19
 > **Implements Pillar**: None (no pillars file; serves the brief's "turn your catch into better gear and hats" and MVP item 5, "Shop: sell fish, buy gear and lures")
 
@@ -328,7 +328,7 @@ This system draws and plays nothing. It names what other systems draw and leaves
 - **The door prompt card** is drawn by the HUD from the record `{kind: shop, name: "Tackle Shop"}`: the same card, chip and plate look as the pool prompt, with the name as words and no rating badge or timer (Amendment SA10). Colour never carries the meaning alone.
 - **The shop door** on the island (one `shop_door` marker with a walkable `door_front` tile) is drawn by the Island's art; it must read as a door to a shop at 16 × 16, not only by colour.
 - **Item icons** for the 15 listed items (nine gear pieces, three lures, three hats) and for fish in the cooler are the screens' and their owners' art; the hat icons are the Hats GDD's four 16 × 16 glyphs. No new art is needed for the Shop's rules.
-- **Coin flash.** One flash on the HUD's coin readout per sale or purchase result (the HUD's `coin_flash_time`), not one per stack of a Sell all.
+- **Coin flash.** One flash on the HUD's coin readout per sale or purchase result (the HUD's `coin_flash_time`), not one per stack of a Sell all. A flash already running is not restarted by a new result (the Shop screen's UX spec, 2026-11-29).
 - **Audio**: none is specified. A sale, purchase and refusal cue belongs to the audio work later (the Inventory and Hats GDDs say the same).
 
 `art-director` and `audio-director` were not consulted: Lean mode. Review manually before production.
